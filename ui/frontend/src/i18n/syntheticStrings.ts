@@ -1,0 +1,28 @@
+export const syntheticStrings = {
+  en: {
+    synthesis: 'Numerical experiment', openSynthesis: 'Open numerical experiment →', createSingletProject: 'Create project (pure singlet)',
+    createSingletPar: 'Create starter PAR (pure singlet)', emptyWorkspace: 'Start in an empty folder',
+    tools: 'Tools', blankProject: 'Create a project from scratch (numerical experiment)',
+    preset: 'Spin system', singlet: 'Singlet', nitroxide: 'Nitroxide', doublet: 'Doublet',
+    centerField: 'Center field', createAndCalculate: 'Create and calculate', starterPar: 'Create starter PAR from template',
+    promoteEsr: 'Set calculation as experiment (DAT → ESR)…', datSource: 'Calculated spectrum',
+    noiseModel: 'Noise', noiseNone: 'No noise', noiseGaussian: 'Gaussian noise', seedLabel: 'Seed (optional)',
+    seedRange: 'Enter a signed 64-bit integer.', esrAction: 'Output ESR', replaceEsr: 'Replace current ESR',
+    newEsr: 'Save as a new ESR', esrFilename: 'New ESR filename', esrBackup: 'Backup',
+    esrBackupHint: 'Replacing an experimental ESR saves a .bak copy.', saveTruth: 'Save reference parameters (truth.par)',
+    writeEsr: 'Save ESR', cancelEsr: 'Cancel',
+  },
+  ru: {
+    synthesis: 'Численный эксперимент', openSynthesis: 'Открыть численный эксперимент →', createSingletProject: 'Создать проект (чистый синглет)',
+    createSingletPar: 'Создать стартовый PAR (чистый синглет)', emptyWorkspace: 'Начать в пустой папке',
+    tools: 'Инструменты', blankProject: 'Создать проект с 0 (численный эксперимент)',
+    preset: 'Спиновая система', singlet: 'Синглет', nitroxide: 'Нитроксил', doublet: 'Дублет',
+    centerField: 'Центральное поле', createAndCalculate: 'Создать и рассчитать', starterPar: 'Создать стартовый PAR по шаблону',
+    promoteEsr: 'Установить расчёт как эксперимент (DAT → ESR)…', datSource: 'Расчётный спектр',
+    noiseModel: 'Шум', noiseNone: 'Без шума', noiseGaussian: 'Гауссов шум', seedLabel: 'Seed (необязательно)',
+    seedRange: 'Введите целое число в диапазоне int64.', esrAction: 'Выходной ESR', replaceEsr: 'Заменить текущий ESR',
+    newEsr: 'Сохранить как новый ESR', esrFilename: 'Имя нового файла ESR', esrBackup: 'Резервная копия',
+    esrBackupHint: 'При замене экспериментального ESR сохраняется копия .bak.', saveTruth: 'Сохранить эталон (truth.par)',
+    writeEsr: 'Сохранить ESR', cancelEsr: 'Отмена',
+  },
+} as const;

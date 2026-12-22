@@ -1,0 +1,470 @@
+.settings-dialog.nam-builder-dialog {
+  width: min(1100px, calc(100vw - 36px));
+  max-width: calc(100vw - 36px);
+  max-height: calc(100vh - 36px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.nam-builder-form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 38px);
+  min-height: 0;
+}
+
+.nam-builder-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.nam-builder-head h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.nam-builder-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--control) 45%, var(--panel));
+}
+
+.nam-builder-preset-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nam-builder-preset-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.nam-builder-toolbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nam-esr-count-badge {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+}
+
+.nam-preset-hint {
+  flex: none;
+  padding: 6px 14px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent-bg) 55%, var(--panel));
+}
+
+.nam-builder-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.9fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nam-builder-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  min-width: 0;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+
+.nam-builder-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  min-width: 0;
+  overflow: auto;
+  background: color-mix(in srgb, var(--panel) 85%, var(--bg));
+}
+
+.nam-builder-section {
+  display: grid;
+  gap: 7px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nam-builder-section:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.nam-builder-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nam-builder-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--strong);
+}
+
+.nam-task-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nam-task-tab {
+  height: 29px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--text);
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.nam-task-tab[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nam-task-tab small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.nam-odf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 10px;
+}
+
+.nam-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nam-field > small {
+  color: var(--hint);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.nam-field > span {
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.nam-input-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nam-input-row input,
+.nam-input-row select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nam-picker-drawer {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--control);
+}
+
+.nam-picker-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 4px 10px;
+  max-height: 140px;
+  overflow: auto;
+}
+
+.nam-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.nam-picker-item code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nam-spectra-list {
+  display: grid;
+  gap: 7px;
+}
+
+.nam-spectrum-card {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.nam-spectrum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nam-spectrum-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nam-base-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.nam-status-chip {
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.nam-status-chip[data-state="found"] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.nam-status-chip[data-state="create"] {
+  background: color-mix(in srgb, var(--warn, #d97706) 16%, transparent);
+  color: var(--warn, #d97706);
+}
+
+.nam-status-chip[data-state="missing"],
+.nam-status-chip[data-state="conflict"] {
+  background: color-mix(in srgb, var(--error) 18%, transparent);
+  color: var(--error);
+}
+
+.nam-spectrum-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px 8px;
+}
+
+.nam-preview {
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+  max-height: 170px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nam-error-list {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 3px;
+  color: var(--error);
+  font-size: 13px;
+}
+
+.nam-create-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.nam-create-pill {
+  font-size: 13px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--control);
+}
+
+.nam-builder-footer {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.nam-builder-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nam-builder-btn {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+  gap: 6px;
+}
+
+/* Empty folder 4-workflow hub & no-NAM quick launch card */
+.empty-workflows-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px;
+}
+
+@media (max-width: 760px) {
+  .empty-workflows-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.empty-workflow-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--control) 40%, var(--panel));
+}
+
+.empty-workflow-tile h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.empty-workflow-tile p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.empty-starter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+}
+
+.empty-starter-controls label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.empty-starter-controls input {
+  width: 7.5em;
+}
+
+.folder-ready-body {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.folder-ready-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.folder-ready-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--control);
+  font-size: 13px;
+}
+
+.folder-ready-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .nam-builder-body {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+  .nam-builder-main, .nam-builder-side { overflow: visible; }
+  .nam-builder-main {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}

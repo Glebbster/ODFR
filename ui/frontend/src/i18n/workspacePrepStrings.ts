@@ -1,0 +1,28 @@
+export const workspacePrepStrings = {
+  en: {
+    importSpectrum: 'Import spectrum (BES3T, CSV, TXT)',
+    importSpectrumHint: 'Import a spectrum from Bruker BES3T (.DTA/.DSC/.XGF), ASCII tables (.txt, .csv, .asc, .dat), or .esr with preprocessing.',
+    prepareEsr: 'Prepare ESR',
+    prepareEsrShort: 'Prepare',
+    prepareEsrHint: 'Crop field, invert sign, subtract baseline, or smooth the current .esr spectrum.',
+    esrPreparedNotice: 'Prepared ESR saved:',
+    esrBackupCreated: 'Backup:',
+    odfType0: '0 — Isotropic',
+    odfType1: '1 — Local potential',
+    odfType2: '2 — Orthorhombic ODF',
+    odfType3: '3 — General ODF',
+  },
+  ru: {
+    importSpectrum: 'Импорт спектра (BES3T, CSV, TXT)',
+    importSpectrumHint: 'Импортировать спектр из форматов Bruker BES3T (.DTA/.DSC/.XGF), текстовых таблиц (.txt, .csv, .asc, .dat) или .esr с предобработкой.',
+    prepareEsr: 'Обработать ESR',
+    prepareEsrShort: 'Обработать',
+    prepareEsrHint: 'Выполнить обрезку поля, инверсию знака, вычитание базовой линии или сглаживание текущего .esr.',
+    esrPreparedNotice: 'Подготовленный ESR сохранён:',
+    esrBackupCreated: 'Резервная копия:',
+    odfType0: '0 — изотропное',
+    odfType1: '1 — локальный потенциал',
+    odfType2: '2 — орторомбическая ODF',
+    odfType3: '3 — общая ODF',
+  },
+} as const;

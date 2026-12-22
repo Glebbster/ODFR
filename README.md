@@ -8,6 +8,10 @@ This is a maintained continuation of [ODFR 4.3](https://sourceforge.net/projects
 
 [Installation](#installation) · [Manuals and descriptions](#manuals-and-descriptions) · [Licenses](#licenses)
 
+## Desktop interface and command line
+
+[ODFR5 Studio](ui/README.md) opens a copy of an [example](examples/README.md) or your own NAM workspace. Edit parameters, fit a series, compare spectra and export synthetic ESR data. The optional Wails desktop app and Go CLI build separately in [ui/](ui/). Point them at your serial or MPI executable. The default solver supports three sites per spectrum. Four-site models require a solver built with `MXSITE=4`.
+
 ## Installation
 
 ### Download and run on Windows x64

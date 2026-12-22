@@ -1,0 +1,82 @@
+.weight-editor {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 7px 11px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.weight-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+}
+
+.weight-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+}
+
+.weight-controls :is(select, .number, .button, .icon-btn, .segmented button),
+.weight-notice .button {
+  min-height: 28px;
+  height: 28px;
+}
+
+.weight-controls .number {
+  width: 90px;
+  font-variant-numeric: tabular-nums;
+}
+
+.weight-coordinate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.weight-coordinate .number {
+  width: calc(19ch + 20px);
+}
+
+.weight-controls .segmented button {
+  min-width: 26px;
+  padding-inline: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.weight-controls .weight-save {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.weight-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--warn);
+  overflow-wrap: anywhere;
+}
+
+.weight-status,
+.weight-dirty {
+  color: var(--muted);
+  margin: 0;
+}
+
+.weight-dirty i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.weight-issues {
+  color: var(--muted);
+}

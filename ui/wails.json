@@ -1,0 +1,11 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "ODFR5-UI",
+  "outputfilename": "ODFR5-UI",
+  "frontend:install": "node ../scripts/npm.cjs ci --no-audit --no-fund",
+  "frontend:build": "node ../scripts/npm.cjs run build",
+  "frontend:dev:watcher": "node ../scripts/npm.cjs run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {"name": "ODFR5 UI"},
+  "info": {"productName": "ODFR5 Studio", "productVersion": "0.5.0", "comments": "ODFR5 UI v5"}
+}

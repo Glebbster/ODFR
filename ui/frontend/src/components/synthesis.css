@@ -1,0 +1,79 @@
+.synth-tab { min-width: 0; }
+.synth-plot-panel .spectrum-plot { flex-basis: 275px; }
+.synth-menu { position: relative; }
+.synth-popover {
+  position: absolute;
+  z-index: 25;
+  top: calc(100% + 4px);
+  display: grid;
+  min-width: max(100%, 190px);
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--popover);
+  box-shadow: 0 8px 25px #0003;
+}
+.synth-popover button { padding: 7px 10px; text-align: left; font-size: 14px; }
+.synth-popover button:hover:not(:disabled) { background: var(--hover); }
+.synth-error { margin: 0; padding: 7px 13px; color: var(--error); overflow-wrap: anywhere; font-size: 14px; }
+.synth-tab > .synth-error { border-bottom: 1px solid var(--line); }
+
+.synth-distortions-bar {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding: 8px 13px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--control) 40%, var(--panel));
+}
+.synth-distortions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 7px 11px;
+}
+.synth-baseline {
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+.synth-value {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  color: var(--hint);
+  font-size: 13px;
+}
+.synth-value input, .synth-value select {
+  width: 100%;
+  min-width: 78px;
+  max-width: 155px;
+  min-height: 31px;
+  height: 31px;
+  padding: 3px 8px;
+  font-size: 14px;
+}
+.synth-value input[data-testid="synth-seed"] {
+  min-width: 130px;
+  max-width: 195px;
+}
+.synth-value input[aria-invalid="true"] { border-color: var(--error); }
+.synth-quick-snr {
+  display: grid;
+  gap: 3px;
+}
+.synth-quick-label {
+  color: var(--hint);
+  font-size: 13px;
+}
+.synth-quick-snr .segmented button {
+  padding: 3px 8px;
+  font-size: 13px;
+}
+.synth-bar-btn {
+  height: 31px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.synth-export-fields { display: grid; gap: 10px; padding: 12px 14px; border: 0; min-width: 0; }
+.synth-export-fields label { display: grid; min-width: 0; gap: 4px; color: var(--muted); font-size: 14px; }
+.synth-export-fields select { width: 100%; }
