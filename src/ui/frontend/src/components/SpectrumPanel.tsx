@@ -59,9 +59,9 @@ export type ChartPalette = {
 
 export const chartPalettes: Record<Theme, ChartPalette> = {
   light: {
-    ink: '#52665a',
-    rule: '#9aa8a0',
-    grid: '#e4e7e5',
+    ink: '#4e5961',
+    rule: '#969fa5',
+    grid: '#e6e8ea',
     exp: '#111827',
     start: '#d97706',
     finish: '#dc2626',
@@ -74,9 +74,9 @@ export const chartPalettes: Record<Theme, ChartPalette> = {
     foreground: '#111827',
   },
   dark: {
-    ink: '#a7afba',
-    rule: '#626b78',
-    grid: '#353a41',
+    ink: '#b7bec6',
+    rule: '#68717b',
+    grid: '#373d43',
     exp: '#dce1e9',
     start: '#e3b16c',
     finish: '#ee8680',
@@ -85,7 +85,7 @@ export const chartPalettes: Record<Theme, ChartPalette> = {
     sites: ['#80adf2', '#72c7ce', '#bf97e4', '#e58db6'],
     window: 'rgba(148, 163, 184, 0.08)',
     windowLine: 'rgba(148, 163, 184, 0.42)',
-    background: '#202327',
+    background: '#222529',
     foreground: '#dce1e9',
   },
 };

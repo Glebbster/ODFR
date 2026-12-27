@@ -24,7 +24,7 @@ type WeightDragOptions = WeightOverlayOptions & {
 const colors = {
   dark: {
     zero: 'rgba(248,113,113,.18)', lower: 'rgba(227,177,108,.12)', higher: 'rgba(128,173,242,.16)',
-    border: '#a2a8b3', active: '#fbbf24', handle: '#202327',
+    border: '#a2a8b3', active: '#fbbf24', handle: '#222529',
   },
   light: {
     zero: 'rgba(185,28,28,.13)', lower: 'rgba(180,83,9,.10)', higher: 'rgba(22,163,74,.12)',

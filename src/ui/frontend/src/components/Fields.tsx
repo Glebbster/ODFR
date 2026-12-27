@@ -40,11 +40,12 @@ export function flagTone(code: number): FlagTone {
   return 'fixed';
 }
 
+const selectedFlag = 'text-[var(--selected-text)] bg-[var(--accent-bg)] border-transparent font-bold';
 const badgeToneClass: Record<FlagTone, string> = {
-  fixed: 'text-[var(--muted)] bg-[var(--control)] border-[var(--line)]',
-  vary: 'text-[var(--accent)] bg-[var(--accent-bg)] border-[color-mix(in_srgb,var(--accent)_45%,var(--line))]',
-  link: 'text-[color-mix(in_srgb,#5b82f6_65%,var(--text))] bg-[color-mix(in_srgb,#5b82f6_14%,transparent)] border-[color-mix(in_srgb,#5b82f6_38%,var(--line))]',
-  broadcast: 'text-[var(--warn)] bg-[color-mix(in_srgb,var(--warn)_14%,transparent)] border-[color-mix(in_srgb,var(--warn)_42%,var(--line))]',
+  fixed: 'font-semibold text-[var(--muted)] bg-[var(--control)] border-[var(--line)]',
+  vary: selectedFlag,
+  link: 'font-semibold text-[color-mix(in_srgb,#5b82f6_65%,var(--text))] bg-[color-mix(in_srgb,#5b82f6_14%,transparent)] border-[color-mix(in_srgb,#5b82f6_38%,var(--line))]',
+  broadcast: selectedFlag + ' underline underline-offset-2',
 };
 
 export type SliderInput = {
@@ -201,7 +202,7 @@ export function FlagBadgeSelect({ value, label, onChange, t, disabled = false, o
   const tone = flagTone(value);
   const title = `${value} — ${flagLabel(value, t)}`;
   return <span
-    className={`flag-badge relative inline-flex items-center justify-center shrink-0 min-w-[33px] h-[32px] rounded border tabular-nums text-[13px] font-semibold leading-none select-none overflow-hidden focus-within:outline-2 focus-within:outline-[var(--accent)] focus-within:outline-offset-1 ${badgeToneClass[tone]} ${disabled ? 'opacity-60' : 'hover:brightness-110'}`}
+    className={`flag-badge relative inline-flex items-center justify-center shrink-0 min-w-[33px] h-[32px] rounded border tabular-nums text-[13px] leading-none select-none overflow-hidden focus-within:outline-2 focus-within:outline-[var(--accent)] focus-within:outline-offset-1 ${badgeToneClass[tone]} ${disabled ? 'opacity-60' : 'hover:brightness-110'}`}
     data-tone={tone}
     title={title}>
     <span className="flag-badge-code pointer-events-none inline-flex items-center gap-[1px] px-1">

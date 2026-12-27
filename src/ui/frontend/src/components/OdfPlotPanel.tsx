@@ -110,8 +110,8 @@ function Heatmap({ data, index, setIndex, language, theme }: { data: ODFDistribu
     const canvas = document.createElement('canvas');
     canvas.width = data.alpha.length * 2; canvas.height = Math.max(2, 2 * (data.beta.length - 1));
     const ctx = canvas.getContext('2d')!, pixels = ctx.createImageData(canvas.width, canvas.height);
-    const low = theme === 'dark' ? [39, 45, 54] : [239, 246, 244];
-    const high = theme === 'dark' ? [164, 196, 232] : [0, 92, 79];
+    const low = theme === 'dark' ? [44, 48, 53] : [240, 241, 242];
+    const high = theme === 'dark' ? [193, 204, 214] : [41, 54, 65];
     for (let x = 0; x < canvas.width; x++) {
       const row = data.values[nearestAzimuth(data.alpha, (x + .5) / canvas.width * 360)];
       for (let y = 0; y < canvas.height; y++) {
@@ -134,7 +134,7 @@ function Heatmap({ data, index, setIndex, language, theme }: { data: ODFDistribu
       <text x={7} y={(bottom + top) / 2} textAnchor="middle">β</text>
       {[0, 90, 180, 270, 360].map(a => <text key={a} textAnchor="middle" x={left + (right - left) * a / 360} y={bottom + 18}>{a}°</text>)}
       <text x={(right + left) / 2} y={192} textAnchor="middle">α (°)</text>
-      <line stroke="#101c1b" strokeWidth="3" x1={sliceX} x2={sliceX} y1={top} y2={bottom} />
+      <line stroke="#18222b" strokeWidth="3" x1={sliceX} x2={sliceX} y1={top} y2={bottom} />
       <line stroke="white" strokeWidth="1.5" strokeDasharray="4 3" x1={sliceX} x2={sliceX} y1={top} y2={bottom} />
       <rect x={left} y={top} width={right - left} height={bottom - top} fill="transparent" style={{ cursor: 'crosshair' }}
         onPointerDown={e => { const box = e.currentTarget.getBoundingClientRect(); setIndex(nearestAzimuth(data.alpha, 360 * (e.clientX - box.left) / box.width)); }} />

@@ -267,3 +267,50 @@ async function expectZoom(plot, axis) {
   }
   assert.fail('Mousewheel did not zoom the plot');
 }
+
+test('Graphite and copper keeps small modeling controls neutral in both themes', async () => {
+  const page = await browser.newPage({ viewport: resolution });
+  const errors = collectErrors(page);
+  async function setTheme(theme) {
+    await page.getByTestId('open-settings-btn').click();
+    await page.getByTestId('settings-theme-' + theme).click();
+    await page.locator('.settings-dialog footer button.primary').click();
+    await page.locator('.settings-dialog').waitFor({ state: 'hidden' });
+    await page.waitForFunction(t => (document.documentElement.dataset.theme || 'light') === t, theme);
+  }
+  try {
+    await openModel(page);
+    const original = await page.evaluate(() => document.documentElement.dataset.theme || 'light');
+    for (const theme of [original === 'light' ? 'dark' : 'light', original]) {
+      await setTheme(theme);
+      const dark = theme === 'dark';
+      const tones = await page.evaluate(() => {
+        const style = selector => getComputedStyle(document.querySelector(selector));
+        const active = '.segmented button[aria-pressed=true], .flag-badge[data-tone=vary], .flag-badge[data-tone=broadcast]';
+        return {
+          tab: style('.nav-tabs [aria-current]').color,
+          primary: style('.run-controls .primary').backgroundColor,
+          checkbox: style('.legend .curve-toggle input').accentColor,
+          varying: document.querySelectorAll('.flag-badge[data-tone=vary]').length,
+          selected: [...document.querySelectorAll(active)].map(el => {
+            const css = getComputedStyle(el);
+            return [css.backgroundColor, css.color, css.borderTopColor];
+          }),
+        };
+      });
+      assert.equal(tones.tab, dark ? 'rgb(255, 157, 112)' : 'rgb(163, 64, 25)');
+      assert.equal(tones.primary, dark ? 'rgb(193, 204, 214)' : 'rgb(41, 54, 65)');
+      assert.equal(tones.checkbox, dark ? 'rgb(197, 198, 200)' : 'rgb(83, 84, 86)');
+      assert.ok(tones.varying > 0 && tones.selected.length >= tones.varying + 2);
+      for (const [bg, text, border] of tones.selected) {
+        assert.equal(bg, dark ? 'rgb(72, 73, 76)' : 'rgb(223, 224, 226)');
+        assert.equal(text, dark ? 'rgb(244, 244, 245)' : 'rgb(30, 31, 33)');
+        assert.equal(border, 'rgba(0, 0, 0, 0)');
+      }
+      await capture(page, 'graphite-' + theme);
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

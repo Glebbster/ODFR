@@ -13,10 +13,10 @@
 .odf-figure svg text { fill: var(--muted); font: 13px var(--sans); }
 .odf-grid, .odf-axis, .odf-line { fill: none; }
 .odf-grid { stroke: var(--line); }.odf-axis { stroke: var(--muted); stroke-opacity: .55; }
-.odf-line { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.odf-line { stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; }
 .odf-line.weighted { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .odf-line.negative { stroke: #e64645; }.odf-negative-fill { fill: #e64645; fill-opacity: .32; }
-.odf-key { width: 18px; border-top: 2px solid var(--accent); }.odf-key.weighted { margin-left: 9px; border-top: 2px dashed var(--muted); }
+.odf-key { width: 18px; border-top: 2px solid var(--primary); }.odf-key.weighted { margin-left: 9px; border-top: 2px dashed var(--muted); }
 .odf-scale { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .odf-scale i { width: 70px; height: 7px; }
 .odf-neg-key { margin-left: 8px; }.odf-neg-key::before { content: ''; display: inline-block; width: 10px; height: 8px; background: #e64645; margin-right: 4px; }

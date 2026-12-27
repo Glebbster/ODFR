@@ -50,7 +50,7 @@ func main() {
 	}
 	err := wails.Run(&options.App{
 		Windows: browserOptions, Menu: appMenu, Title: "ODFR " + config.BuildVersion, Width: 1400, Height: 900, MinWidth: 850, MinHeight: 580,
-		BackgroundColour: options.NewRGB(244, 247, 245),
+		BackgroundColour: options.NewRGB(245, 245, 244),
 		AssetServer:      &assetserver.Options{Assets: assets},
 		OnStartup:        app.startup, OnBeforeClose: app.beforeClose,
 		Bind: []interface{}{app},
