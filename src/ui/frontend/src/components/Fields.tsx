@@ -40,14 +40,6 @@ export function flagTone(code: number): FlagTone {
   return 'fixed';
 }
 
-const selectedFlag = 'text-[var(--selected-text)] bg-[var(--accent-bg)] border-transparent font-bold';
-const badgeToneClass: Record<FlagTone, string> = {
-  fixed: 'font-semibold text-[var(--muted)] bg-[var(--control)] border-[var(--line)]',
-  vary: selectedFlag,
-  link: 'font-semibold text-[color-mix(in_srgb,#5b82f6_65%,var(--text))] bg-[color-mix(in_srgb,#5b82f6_14%,transparent)] border-[color-mix(in_srgb,#5b82f6_38%,var(--line))]',
-  broadcast: selectedFlag + ' underline underline-offset-2',
-};
-
 export type SliderInput = {
   active: boolean;
   onFocus(): void;
@@ -202,7 +194,7 @@ export function FlagBadgeSelect({ value, label, onChange, t, disabled = false, o
   const tone = flagTone(value);
   const title = `${value} — ${flagLabel(value, t)}`;
   return <span
-    className={`flag-badge relative inline-flex items-center justify-center shrink-0 min-w-[33px] h-[32px] rounded border tabular-nums text-[13px] leading-none select-none overflow-hidden focus-within:outline-2 focus-within:outline-[var(--accent)] focus-within:outline-offset-1 ${badgeToneClass[tone]} ${disabled ? 'opacity-60' : 'hover:brightness-110'}`}
+    className={`flag-badge relative inline-flex items-center justify-center shrink-0 min-w-[33px] h-[32px] rounded border tabular-nums text-[13px] leading-none select-none overflow-hidden focus-within:outline-2 focus-within:outline-[var(--accent)] focus-within:outline-offset-1 border-transparent font-bold ${disabled ? 'opacity-60' : 'hover:brightness-110'}`}
     data-tone={tone}
     title={title}>
     <span className="flag-badge-code pointer-events-none inline-flex items-center gap-[1px] px-1">
@@ -217,7 +209,7 @@ export function FlagBadgeSelect({ value, label, onChange, t, disabled = false, o
       disabled={disabled}
       onChange={(event) => onChange(Number(event.target.value))}>
       {codes.map((code) => (
-        <option key={code} value={code}>{`${code} — ${flagLabel(code, t)}`}</option>
+        <option key={code} value={code} data-tone={flagTone(code)}>{`${code} — ${flagLabel(code, t)}`}</option>
       ))}
     </select>
   </span>;
@@ -341,7 +333,7 @@ export function ParameterField({ label, value, onChange, t, formatKind, inherite
       <span className="code" data-tone={flagTone(value.flag)}>{value.flag}</span>
       <select aria-label={`${label} · ${t.flagOther}`} title={`${value.flag} — ${flagLabel(value.flag, t)}`} value={value.flag} disabled={isDisabled}
         onChange={(event) => onChange({ ...value, flag: Number(event.target.value) })}>
-        {codes.map((code) => <option key={code} value={code}>{`${code} — ${flagLabel(code, t)}`}</option>)}
+        {codes.map((code) => <option key={code} value={code} data-tone={flagTone(code)}>{`${code} — ${flagLabel(code, t)}`}</option>)}
       </select>
     </div>
     {inherited && <span className="inherited-note"><Link2 size={12} />{t.inherited}

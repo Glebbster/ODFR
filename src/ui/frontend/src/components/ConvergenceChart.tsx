@@ -23,7 +23,7 @@ export function ConvergenceChart({ id, points, language, theme, onClose }: Props
   const [log, setLog] = useState(false);
   const surface = useRef<HTMLDivElement>(null);
   const chart = useRef<EChartsType | null>(null);
-  const u = uiStrings[language] ?? uiStrings.ru;
+  const u = uiStrings[language] ?? uiStrings.en;
   const xLabel = points.some(p => p.sampled) ? u.observation : u.iteration;
   const zeroOnLog = log && points.some(({ sseW }) => sseW <= 0);
 

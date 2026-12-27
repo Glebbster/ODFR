@@ -1,3 +1,4 @@
+import { ensureRu } from './helpers/language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -47,6 +48,7 @@ async function setup(t, multiple = false) {
     document.querySelector('.status-file')?.title.toLowerCase().replaceAll('\\', '/') === expected, location.replaceAll('\\', '/').toLowerCase());
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.go?.main?.App && window.runtime);
+  await ensureRu(page);
   await page.evaluate(() => {
     window.weightTest = { confirmations: [], dirtyCalls: [], saveCalls: 0, calcCalls: 0 };
     new MutationObserver(records => {

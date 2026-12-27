@@ -28,7 +28,7 @@ export const DEFAULT_CONFIG: Config = {
   serial: '',
   mpi: '',
   mpiExec: '',
-  language: 'ru',
+  language: 'en',
   theme: 'light',
   recentFolders: [],
   workspaces: {},

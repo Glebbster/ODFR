@@ -337,7 +337,7 @@ export function useRunController({
         }
         const { failed, reloadToken } = machine.beginReloading(event);
         if (failed || event.lastStepPath || event.checkpointDir) {
-          const ui = texts[languageRef.current] ?? texts.ru;
+          const ui = texts[languageRef.current] ?? texts.en;
           const detail = [
             event.error ?? '',
             typeof event.exitCode === 'number' && event.exitCode !== 0 ? `${ui.exitCode} ${event.exitCode}` : '',

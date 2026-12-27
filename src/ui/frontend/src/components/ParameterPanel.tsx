@@ -54,7 +54,7 @@ export type SynthesisPanelConfig = {
 };
 
 export function ParameterPanel({
-  par, first, odf, inheritance = none, spectrum, language = 'ru', t, diagnostics, count, odfCount, variableCount, readOnly,
+  par, first, odf, inheritance = none, spectrum, language = 'en', t, diagnostics, count, odfCount, variableCount, readOnly,
   editPar, editOdf, editSites, removeSite, pasteSite, onNotice, onSliderDraggingChange, resultPar, resultOdf,
   theme, navigation, onNavigationComplete, variablesPanel, runsPanel, resultLabel, canPromote, onPromote, startFractions, finishFractions, isotropic, synthesis, sourceFiles,
 }: {

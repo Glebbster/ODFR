@@ -19,9 +19,17 @@ ODFR simulates and fits EPR spectra of spin probes, from individual measurements
 
 ## Getting Started
 
-1. Extract `ODFR-5.2.0-windows-x64.zip` to a writable folder. If the archive is unavailable, [build from source](docs/BUILD.md). Earlier solver-only packages have no GUI.
-2. Run `bin/ODFR.exe`. To switch to English, choose **⚙ → English → Сохранить настройки**.
-3. In **Workspace**, open a copy of [LC-FL](examples/Studies/GO-Membranes-Orientational-Order/LC-FL/) containing `namODFR.nam`. Select **Open modeling** to view the saved results. **Calculate** updates the initial spectra.
+Extract `ODFR-5.2.0-windows-x64.zip` and run `bin/ODFR.exe`. [Build from source](docs/BUILD.md) if the ZIP is unavailable. The first launch uses English and the light theme. In **Workspace → Choose folder**, open a writable folder for your data.
+
+**The ODFR interface works directly on your workspace files.** **Save** writes changes to disk. To try a different model without overwriting the starting parameters, choose **Modeling → New**, give it a name and click **Create**. Its parameters and results go in `runs/<name>/`. The job file, spectrum and weights remain shared.
+
+| To start with… | What to do |
+| --- | --- |
+| A measured spectrum | Put one `.esr` in the folder or use **Import spectrum** for BES3T, CSV or TXT. Choose **1 task (1 spectrum) → Create workspace → Open modeling → Calculate**. |
+| A model without data | Open an empty folder. Under **Starter model project**, choose a model, enter the center field and click **Create starter project**. ODFR calculates the first spectrum. |
+| A numerical experiment | Open an empty folder. Choose **Numerical experiment → Calculate**. Adjust **Noise and baseline**, then choose **Save as ESR** to use the result for fitting. |
+
+Already have a `.nam` job? Open its folder, select the job and choose **Open modeling**. [What each file does](docs/WORKFLOW.md)
 
 ## Publications
 

@@ -87,7 +87,7 @@ export function NamBuilderDialog({
   onClose,
   onBuilt,
 }: NamBuilderDialogProps) {
-  const s = namBuilderStrings[language] ?? namBuilderStrings.ru;
+  const s = namBuilderStrings[language] ?? namBuilderStrings.en;
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const [scan, setScan] = useState<InitScan | null>(initialScan);

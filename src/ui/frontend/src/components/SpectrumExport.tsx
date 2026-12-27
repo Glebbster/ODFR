@@ -13,7 +13,7 @@ type Format = TableFormat | 'png' | 'svg';
 export function SpectrumExport({ chart, language, background, plotReady, ...model }: ExportModel & {
   chart: RefObject<EChartsType | null>; language: Language; background: string; plotReady?: boolean;
 }) {
-  const u = uiStrings[language] ?? uiStrings.ru;
+  const u = uiStrings[language] ?? uiStrings.en;
   const [open, setOpen] = useState(false);
   const [format, setFormat] = useState<Format>('png');
   const [busy, setBusy] = useState(false);

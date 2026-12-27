@@ -57,9 +57,9 @@ export function App() {
   const [notice, setNotice] = useState('');
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { confirm, dialog: confirmDialog } = useConfirmDialog(config.language);
-  const t = texts[config.language] ?? texts.ru;
-  const u = uiStrings[config.language] ?? uiStrings.ru;
-  const m = modelingStrings[config.language] ?? modelingStrings.ru;
+  const t = texts[config.language] ?? texts.en;
+  const u = uiStrings[config.language] ?? uiStrings.en;
+  const m = modelingStrings[config.language] ?? modelingStrings.en;
   const runActive = isRunActive(phase);
   const busy = ioBusy || isRunBusy(phase);
   const editingLocked = busy || runActive;

@@ -4,6 +4,7 @@ import type { Text } from '../i18n';
 import { covarianceForVariables, quickFlag, taskParameter, type QuickFlag } from '../fitVariables';
 import { odfCoefficientOrder } from '../parameters';
 import { formatScientific } from '../runHistory';
+import { flagTone } from './Fields';
 
 type Row = { variable: ActiveVariable; toggle?: QuickFlag; enabled: boolean };
 type Remembered = { variable: ActiveVariable; toggle: QuickFlag };
@@ -72,14 +73,14 @@ export function VariablesPanel({ t, task, variables, result, readOnly, loading, 
               <small>{location}</small>
             </th>
             <td data-label={t.flag}>
-              {toggle ? <button type="button" className="fit-flag" aria-pressed={enabled} disabled={readOnly || loading}
+              {toggle ? <button type="button" className="fit-flag" data-tone={flagTone(variable.flag)} aria-pressed={enabled} disabled={readOnly || loading}
                 aria-label={`${enabled ? t.fixVariable : t.varyVariable} · ${variable.label} · ${location}`}
                 title={enabled ? t.fixVariable : t.varyVariable} onClick={(event) => {
                   event.stopPropagation();
                   if (enabled) setRemembered((current) => ({ ...current, [variable.path]: { variable, toggle } }));
                   onFlag(variable, enabled ? toggle.on : toggle.off, enabled ? toggle.off : toggle.on);
                 }}>{variable.flag}</button> :
-                <span className="fit-flag" title={t.combinedFlag}>{variable.sourceFlag ?? variable.flag}</span>}
+                <span className="fit-flag" data-tone={flagTone(variable.sourceFlag ?? variable.flag)} title={t.combinedFlag}>{variable.sourceFlag ?? variable.flag}</span>}
             </td>
             <td className="numeric-col" data-label={t.start} title={String(variable.value)}>{formatScientific(variable.value)}</td>
             <td className="numeric-col" data-label={t.finish} title={fitted == null ? undefined : String(fitted)}>{formatScientific(fitted)}</td>

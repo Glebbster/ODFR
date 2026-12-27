@@ -77,7 +77,7 @@ export function ModelingTargetDialog({
   language,
   onDecision,
 }: ModelingTargetDialogProps) {
-  const m = modelingStrings[language] ?? modelingStrings.ru;
+  const m = modelingStrings[language] ?? modelingStrings.en;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [naming, setNaming] = useState(mode === 'create');

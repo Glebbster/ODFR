@@ -67,9 +67,9 @@ export function RunHistoryPanel({
   const list = useMemo(() => sortRuns(runs, sort, language), [runs, sort, language]);
   const date = useMemo(() => new Intl.DateTimeFormat(language, { dateStyle: 'short', timeStyle: 'short' }), [language]);
   const percent = useMemo(() => new Intl.NumberFormat(language, { maximumFractionDigits: 1 }), [language]);
-  const c = compareStrings[language] ?? compareStrings.ru;
-  const m = modelingStrings[language] ?? modelingStrings.ru;
-  const u = uiStrings[language] ?? uiStrings.ru;
+  const c = compareStrings[language] ?? compareStrings.en;
+  const m = modelingStrings[language] ?? modelingStrings.en;
+  const u = uiStrings[language] ?? uiStrings.en;
   const showCompareCol = runs.length >= 2 && !!onCompare;
   const comparing = compareLabel != null && compareLabel !== active;
   const activeRunEntry = useMemo(() => runs.find((entry) => entry.label === active), [runs, active]);

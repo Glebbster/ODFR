@@ -1,3 +1,4 @@
+import { ensureRu } from './helpers/language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -30,7 +31,7 @@ test('a blank numerical experiment recovers singlet width and field shift from a
   const button = name => page.getByRole('button', { name, exact: true });
   const nam = 'namODFR.nam';
   await page.goto(url, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => document.documentElement.lang === 'ru');
+  await ensureRu(page);
   await page.evaluate(() => {
     window.experimentEvents = [];
     window.runtime.EventsOnMultiple('run:finished', event => window.experimentEvents.push(event), -1);
@@ -139,7 +140,7 @@ test('an ESR-only folder gets a starter PAR and keeps its original measurement i
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const button = name => page.getByRole('button', { name, exact: true });
   await page.goto(url, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => document.documentElement.lang === 'ru');
+  await ensureRu(page);
   await page.locator('.path-input').fill(dir);
   await page.locator('.path-input').press('Enter');
   const starter = button('Создать стартовый PAR (чистый синглет)');

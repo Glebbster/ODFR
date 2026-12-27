@@ -53,7 +53,7 @@ func (a *App) beforeClose(ctx context.Context) bool {
 	if !active && !dirty {
 		return false
 	}
-	en := false
+	en := true
 	if settings, err := a.appService().GetSettings(); err == nil {
 		en = settings.Language == "en"
 	}

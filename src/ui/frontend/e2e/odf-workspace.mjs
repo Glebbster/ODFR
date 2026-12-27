@@ -1,3 +1,4 @@
+import { ensureRu } from './helpers/language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -26,7 +27,7 @@ test('ODF workspace, live plots, QA-08 focus and compact spectrum picker', { tim
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const button = name => page.getByRole('button', { name, exact: true });
   await page.goto(url, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => document.documentElement.lang === 'ru');
+  await ensureRu(page);
   const open = async dir => {
     await button('Рабочая папка').click();
     await page.getByLabel('Рабочая папка', { exact: true }).fill(dir);

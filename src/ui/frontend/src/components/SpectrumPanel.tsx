@@ -148,7 +148,7 @@ const fromStep = (step: Step | null, spectrum: number): Spectrum | null => step
   ? step.spectra?.find((curve) => curve.spectrumIndex === spectrum + 1) ?? (step.spectrumIndex === spectrum + 1 ? step : null) : null;
 
 export function SpectrumPanel({
-  data, step, accepted, spectrum, theme, language = 'ru', t, logs, identity, busy, showLog, lossHistory,
+  data, step, accepted, spectrum, theme, language = 'en', t, logs, identity, busy, showLog, lossHistory,
   startFractions, finishFractions, inputs, result, weights, iwflag, onSetIwflag,
   compareView = null, compareLabel = null, onClearCompare, seriesCount, psiAngle, taskKey, zoomKey, spectrumFiles,
 }: {
@@ -225,8 +225,8 @@ export function SpectrumPanel({
   const metrics = live ?? data?.finish ?? data?.start;
   const note = solverNote(metrics?.metadata?.solver_mode, metrics?.metadata?.fit_status, language);
   const experimental = data?.experiment ?? live ?? data?.finish ?? data?.start;
-  const c = compareStrings[language] ?? compareStrings.ru;
-  const u = uiStrings[language] ?? uiStrings.ru;
+  const c = compareStrings[language] ?? compareStrings.en;
+  const u = uiStrings[language] ?? uiStrings.en;
   const isMultiSeries = (seriesCount ?? 0) > 1;
   const spectrumLossWeighted = metric(metrics, 'sse_w_sp');
   const lossWeightedLabel = isMultiSeries ? `${t.lossWeighted} · ${u.seriesScope} (${seriesCount})` : t.lossWeighted;
@@ -312,7 +312,7 @@ export function SpectrumPanel({
     const compareActive = compareLabel != null && !!compareView && !showLog;
     const compareSource = compareActive ? (compareView.finish ?? compareView.start) : null;
     const compareResidual = compareActive ? (compareView.finish ? compareView.residualFinish : compareView.residualStart) : null;
-    const m = modelingStrings[language] ?? modelingStrings.ru;
+    const m = modelingStrings[language] ?? modelingStrings.en;
     const compareEntry: Curve | null = compareActive && compareSource ? {
       id: 'compare',
       label: `${c.compareShort} · ${compareLabel || m.baseShort}${compareView.finish ? '' : ` (${t.start})`}`,

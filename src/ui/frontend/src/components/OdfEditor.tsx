@@ -17,7 +17,7 @@ export function updateRows(odf: OdfFile, site: OdfFile['sites'][number], previou
     return { rank, coefficients };
   });
 }
-export function OdfEditor({ odf, t, language = 'ru', change, navigationSite, readOnly = false }: {
+export function OdfEditor({ odf, t, language = 'en', change, navigationSite, readOnly = false }: {
   odf: OdfFile; t: Text; language?: Language; change(fn: (odf: OdfFile) => void): void; navigationSite?: number; readOnly?: boolean;
 }) {
   const jmxChoices = Array.from({ length: 16 }, (_, index) => index * 2);

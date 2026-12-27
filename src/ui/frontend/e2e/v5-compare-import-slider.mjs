@@ -1,3 +1,4 @@
+import { ensureRu } from './helpers/language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -137,13 +138,7 @@ async function setupBrowser(t, width = 1280, height = 800) {
 
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => Boolean(window.go?.main?.App?.OpenWorkspace && window.runtime));
-  if (await page.evaluate(() => document.documentElement.lang || 'ru') !== 'ru') {
-    await page.getByTestId('open-settings-btn').click();
-    await page.locator('.settings-dialog').waitFor();
-    await page.getByTestId('settings-lang-ru').click();
-    await page.locator('.settings-dialog footer button.primary').click();
-    await page.waitForFunction(() => document.documentElement.lang === 'ru');
-  }
+  await ensureRu(page);
   await page.evaluate(() => {
     const api = window.go.main.App;
     const origCalc = api.RunSingleCalc;

@@ -75,7 +75,7 @@ export function WorkspaceTab({
   rescan(): void;
   onModel(task: number, spectrum: number): void;
 }) {
-  const s = namBuilderStrings[language] ?? namBuilderStrings.ru;
+  const s = namBuilderStrings[language] ?? namBuilderStrings.en;
   const [path, setPath] = useState('');
   const [prep, setPrep] = useState<PrepSession | null>(null);
   const [builder, setBuilder] = useState<BuilderSession | null>(null);
@@ -304,7 +304,7 @@ function FolderReadyCard({ scan, t, language, busy, importButton, rescan, genera
   generateStarter(): void;
   openBuilder(mode?: BuilderMode): void;
 }) {
-  const s = namBuilderStrings[language] ?? namBuilderStrings.ru;
+  const s = namBuilderStrings[language] ?? namBuilderStrings.en;
   const specCount = scan.spectra?.length ?? 0;
   const parCount = scan.pars?.length ?? 0;
   const odfCount = scan.odfs?.length ?? 0;

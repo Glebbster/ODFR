@@ -44,7 +44,7 @@ func Load() (*Settings, error) {
 	if err != nil {
 		return nil, err
 	}
-	settings := &Settings{Theme: "light", Language: "ru", RecentFolders: []string{},
+	settings := &Settings{Theme: "light", Language: "en", RecentFolders: []string{},
 		Workspaces: map[string]WorkspaceSettings{}}
 	data, err := readSettingsFile(path)
 	if errors.Is(err, os.ErrNotExist) {
@@ -60,7 +60,7 @@ func Load() (*Settings, error) {
 		settings.Theme = "light"
 	}
 	if settings.Language != "en" && settings.Language != "ru" {
-		settings.Language = "ru"
+		settings.Language = "en"
 	}
 	if settings.RecentFolders == nil {
 		settings.RecentFolders = []string{}

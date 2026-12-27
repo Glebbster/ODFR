@@ -1,3 +1,4 @@
+import { ensureRu } from './helpers/language.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { watch } from 'node:fs';
@@ -43,7 +44,7 @@ async function openBrowser(t, prefix) {
 
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.go?.main?.App?.SynthesizeSpectrum && window.runtime);
-  await page.waitForFunction(() => document.documentElement.lang === 'ru');
+  await ensureRu(page);
   await page.evaluate(() => {
     const api = window.go.main.App;
     const run = api.SynthesizeSpectrum;

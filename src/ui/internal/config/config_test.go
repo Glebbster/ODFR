@@ -26,9 +26,10 @@ func TestLoadNormalizesUnknownAppearance(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
 	t.Setenv("ODFR_UI_CONFIG", path)
 	for _, tc := range []struct{ theme, language, wantTheme, wantLanguage string }{
-		{"", "", "light", "ru"},
+		{"", "", "light", "en"},
 		{"violet", "en", "light", "en"},
-		{"dark", "xx", "dark", "ru"},
+		{"dark", "xx", "dark", "en"},
+		{"dark", "ru", "dark", "ru"},
 		{"light", "en", "light", "en"},
 	} {
 		stored := Settings{Theme: tc.theme, Language: tc.language, Serial: "custom.exe"}
@@ -45,7 +46,7 @@ func TestLoadNormalizesUnknownAppearance(t *testing.T) {
 func TestSettingsRoundTrip(t *testing.T) {
 	t.Setenv("ODFR_UI_CONFIG", filepath.Join(t.TempDir(), "config", "settings.json"))
 	settings, err := Load()
-	if err != nil || settings.Theme != "light" || settings.Language != "ru" || settings.Workspaces == nil {
+	if err != nil || settings.Theme != "light" || settings.Language != "en" || settings.Workspaces == nil {
 		t.Fatalf("load defaults: %+v, %v", settings, err)
 	}
 	settings.RecentFolders = []string{"A", "B"}

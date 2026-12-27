@@ -112,7 +112,7 @@ export function SynthesisPlot({
   par, result, preview, fractions, drift, distortionsActive, showDistortions, onToggleDistortions,
   showComponents, onToggleComponents, distortionsBar, language, theme, t, labels, empty,
 }: Props) {
-  const u = uiStrings[language] ?? uiStrings.ru;
+  const u = uiStrings[language] ?? uiStrings.en;
   const [axis, setAxis] = useState<FieldAxis>('gauss');
   const [absorption, setAbsorption] = useState(false);
   const [rulerActive, setRulerActive] = useState(false);

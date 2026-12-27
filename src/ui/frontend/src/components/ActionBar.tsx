@@ -97,8 +97,8 @@ export function ActionBar({
 }: ActionBarProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyRef = useRef<HTMLDivElement>(null);
-  const u = uiStrings[language] ?? uiStrings.ru;
-  const m = modelingStrings[language] ?? modelingStrings.ru;
+  const u = uiStrings[language] ?? uiStrings.en;
+  const m = modelingStrings[language] ?? modelingStrings.en;
 
   useEffect(() => {
     if (editingLocked || pastCount === 0) {

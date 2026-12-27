@@ -273,7 +273,7 @@ const labels = {
   },
 };
 
-export function WeightEditorBar({ editor, language = 'ru', iwflag, onSetIwflag }: {
+export function WeightEditorBar({ editor, language = 'en', iwflag, onSetIwflag }: {
   editor: WeightEditorController;
   language?: Language;
   iwflag?: number;

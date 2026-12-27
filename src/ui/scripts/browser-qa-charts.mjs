@@ -268,7 +268,7 @@ async function expectZoom(plot, axis) {
   assert.fail('Mousewheel did not zoom the plot');
 }
 
-test('Graphite and copper keeps small modeling controls neutral in both themes', async () => {
+test('Both themes distinguish file, site and unit selections from parameter flags', async () => {
   const page = await browser.newPage({ viewport: resolution });
   const errors = collectErrors(page);
   async function setTheme(theme) {
@@ -286,14 +286,13 @@ test('Graphite and copper keeps small modeling controls neutral in both themes',
       const dark = theme === 'dark';
       const tones = await page.evaluate(() => {
         const style = selector => getComputedStyle(document.querySelector(selector));
-        const active = '.segmented button[aria-pressed=true], .flag-badge[data-tone=vary], .flag-badge[data-tone=broadcast]';
+        const groups = ['.parameter-views', '.par-source-toggle', '.site-bar', '.field-axis-control'];
         return {
           tab: style('.nav-tabs [aria-current]').color,
           primary: style('.run-controls .primary').backgroundColor,
           checkbox: style('.legend .curve-toggle input').accentColor,
-          varying: document.querySelectorAll('.flag-badge[data-tone=vary]').length,
-          selected: [...document.querySelectorAll(active)].map(el => {
-            const css = getComputedStyle(el);
+          selected: groups.map(group => {
+            const css = style(group + ' button[aria-pressed=true]');
             return [css.backgroundColor, css.color, css.borderTopColor];
           }),
         };
@@ -301,12 +300,33 @@ test('Graphite and copper keeps small modeling controls neutral in both themes',
       assert.equal(tones.tab, dark ? 'rgb(255, 157, 112)' : 'rgb(163, 64, 25)');
       assert.equal(tones.primary, dark ? 'rgb(193, 204, 214)' : 'rgb(41, 54, 65)');
       assert.equal(tones.checkbox, dark ? 'rgb(197, 198, 200)' : 'rgb(83, 84, 86)');
-      assert.ok(tones.varying > 0 && tones.selected.length >= tones.varying + 2);
       for (const [bg, text, border] of tones.selected) {
-        assert.equal(bg, dark ? 'rgb(72, 73, 76)' : 'rgb(223, 224, 226)');
-        assert.equal(text, dark ? 'rgb(244, 244, 245)' : 'rgb(30, 31, 33)');
+        assert.equal(bg, dark ? 'rgb(74, 59, 52)' : 'rgb(239, 227, 217)');
+        assert.equal(text, dark ? 'rgb(231, 195, 169)' : 'rgb(121, 71, 40)');
         assert.equal(border, 'rgba(0, 0, 0, 0)');
       }
+      await page.locator('.parameter-views button').nth(1).click();
+      const variable = page.locator('.variables-table .fit-flag[data-tone="vary"]').first();
+      await variable.waitFor();
+      assert.equal(await variable.evaluate(el => getComputedStyle(el).color),
+        dark ? 'rgb(141, 223, 177)' : 'rgb(23, 102, 65)');
+      await page.locator('.parameter-views button').first().click();
+      const badge = page.locator('.flag-badge:has(select:enabled)').first();
+      const select = badge.locator('select');
+      const originalCode = await select.inputValue();
+      const expected = dark
+        ? { vary: 'rgb(141, 223, 177)', link: 'rgb(158, 200, 255)', broadcast: 'rgb(209, 178, 255)' }
+        : { vary: 'rgb(23, 102, 65)', link: 'rgb(30, 84, 155)', broadcast: 'rgb(105, 61, 153)' };
+      for (const [code, tone] of [['1', 'vary'], ['4', 'link'], ['7', 'broadcast'], ['0', 'fixed']]) {
+        await select.selectOption(code);
+        await page.mouse.move(0, 0);
+        assert.equal(await badge.getAttribute('data-tone'), tone);
+        const color = await badge.evaluate(el => getComputedStyle(el).color);
+        if (tone === 'fixed') assert.ok(!Object.values(expected).includes(color));
+        else assert.equal(color, expected[tone]);
+      }
+      await select.selectOption(originalCode);
+      await select.blur();
       await capture(page, 'graphite-' + theme);
     }
     assert.deepEqual(errors, []);

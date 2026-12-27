@@ -77,7 +77,7 @@ export function useModelingGuard({
   const resolverRef = useRef<((decision: ModelingDialogDecision) => void) | null>(null);
   const nextIdRef = useRef(0);
 
-  const m = modelingStrings[language] ?? modelingStrings.ru;
+  const m = modelingStrings[language] ?? modelingStrings.en;
 
   const markWritable = useCallback((snapshot: Snapshot | null | undefined) => {
     const key = modelingTargetKey(snapshot);

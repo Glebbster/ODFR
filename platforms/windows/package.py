@@ -44,9 +44,13 @@ def package(binary_dir, output):
     source.write_bytes(git("archive", "--format=zip", "--prefix=ODFR/", "HEAD"))
     readme = f"""# ODFR {version} · Windows x64
 
-Open bin/ODFR.exe. Copy examples/Studies/GO-Membranes-Orientational-Order/LC-FL to a writable folder and select that folder in Workspace. Choose Open modeling to view the 14 spectra.
+Open bin/ODFR.exe and choose a writable folder in Workspace. To use one .esr file, choose 1 task (1 spectrum) → Create workspace → Open modeling. In an empty folder, choose Create starter project or Numerical experiment → Calculate.
 
-Запустите bin/ODFR.exe. Скопируйте examples/Studies/GO-Membranes-Orientational-Order/LC-FL в доступную для записи папку. Выберите копию на вкладке «Рабочая папка» и нажмите «К моделированию».
+The Save button writes your edits to disk. To keep the starting parameters, choose Modeling → New and create a model in runs/<name>/. The job file, spectrum and weights remain shared.
+
+Запустите bin/ODFR.exe. Для смены языка выберите ⚙ → Русский → Save settings. На вкладке «Рабочая папка» откройте папку с правом записи. Для одного .esr выберите «1 задача (1 спектр)» → «Создать задание» → «К моделированию». В пустой папке выберите «Создать стартовый проект» или «Численный эксперимент» → «Рассчитать».
+
+Кнопка «Сохранить» меняет файлы на диске. Чтобы сохранить исходные параметры, выберите «Моделирование» → «Новое» и создайте вариант в runs/<имя>/. Файл задания, спектр и веса останутся общими.
 
 The desktop app requires WebView2 Runtime. Serial is the default. For parallel runs install the Microsoft MPI x64 runtime.
 

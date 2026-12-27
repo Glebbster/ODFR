@@ -32,7 +32,7 @@ export function deriveWorkbenchState({
   inspection,
   inspectionBusy,
   selectedRun,
-  language = 'ru',
+  language = 'en',
   t,
 }: WorkbenchDerivedParams) {
   const nam: NamFile | null | undefined = draft?.nam;
@@ -62,7 +62,7 @@ export function deriveWorkbenchState({
   const hasErrors = !!diagnostics?.some((entry) => entry.severity === 'error');
   const fitConfigured = (draft?.tasks ?? []).every((job) => job.pars[0]?.kcontrol === 3 || job.pars[0]?.kcontrol === 0);
   const fitOutputsReady = hasFitOutputs(nam);
-  const m = modelingStrings[language] ?? modelingStrings.ru;
+  const m = modelingStrings[language] ?? modelingStrings.en;
   const runDisabled = editingLocked || weightsPending || dirty || inspectionBusy || hasErrors || !par || !taskDraft?.odf || !readyDraft;
   const canSaveAndCalc = dirty && !editingLocked && !weightsPending && !inspectionBusy && !hasErrors && !!par && !!taskDraft?.odf && readyDraft && allLinksMatch;
   const canSaveAndFit = canSaveAndCalc && fitConfigured && fitOutputsReady;

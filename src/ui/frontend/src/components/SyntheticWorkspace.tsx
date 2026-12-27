@@ -15,7 +15,7 @@ export function BlankProjectCard({ t, busy, create, openSynthesis, openBuilder, 
   openBuilder(): void;
   importButton?: ReactNode;
 }) {
-  const s = namBuilderStrings[language] ?? namBuilderStrings.ru;
+  const s = namBuilderStrings[language] ?? namBuilderStrings.en;
   const [b0Text, setB0Text] = useState(String(DEFAULT_CENTER_FIELD));
   const [preset, setPreset] = useState<SyntheticPreset>('singlet');
   const b0Value = Number(b0Text);

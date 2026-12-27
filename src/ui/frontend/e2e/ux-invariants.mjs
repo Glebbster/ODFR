@@ -1,3 +1,4 @@
+import { ensureRu } from './helpers/language.mjs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -199,16 +200,6 @@ async function confirmModifyCurrent(page) {
   await dlg.waitFor({ timeout: 5_000 });
   await page.getByTestId('modeling-modify-current').click();
   await page.waitForFunction(() => !document.querySelector('[data-testid="modeling-target-dialog"]'));
-}
-
-async function ensureRu(page) {
-  const lang = await page.evaluate(() => document.documentElement.lang || 'ru');
-  if (lang === 'ru') return;
-  await page.getByTestId('open-settings-btn').click();
-  await page.locator('.settings-dialog').waitFor();
-  await page.getByTestId('settings-lang-ru').click();
-  await page.locator('.settings-dialog footer button.primary').click();
-  await page.waitForFunction(() => document.documentElement.lang === 'ru');
 }
 
 async function setupBrowser(t, width = 1360, height = 860) {

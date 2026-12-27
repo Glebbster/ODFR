@@ -149,7 +149,7 @@ function Heatmap({ data, index, setIndex, language, theme }: { data: ODFDistribu
 export function OdfPlotPanel({ inputPar, inputOdf, resultPar, resultOdf, sourceFiles, resultOdfIssue, language, theme, siteIndex, onSiteChange }: Props) {
   const [source, setSource] = useState<'input' | 'final'>('input'), [site, setSite] = useState(0), [slice, setSlice] = useState(0);
   const [state, setState] = useState<{ data?: ODFDistribution; error?: string }>({});
-  const t = labels[language], u = uiStrings[language] ?? uiStrings.ru, hasFinal = !!resultPar && !!resultOdf;
+  const t = labels[language], u = uiStrings[language] ?? uiStrings.en, hasFinal = !!resultPar && !!resultOdf;
   const final = source === 'final' && hasFinal, par = final ? resultPar : inputPar, odf = final ? resultOdf : inputOdf;
   const sourceLabels = useMemo(() => resolveFilePairLabels({
     inputPath: sourceFiles?.inputPath ?? inputOdf?.path ?? inputPar?.path,
