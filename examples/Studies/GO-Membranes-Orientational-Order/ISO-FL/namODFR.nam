@@ -1,0 +1,17 @@
+1
+'odf.par', 'results/odf.par', 14
+'parameters/000.par', 'results/000.par', 'spectra/000.esr', 'results/000.dat', 2
+'parameters/010.par', 'results/010.par', 'spectra/010.esr', 'results/010.dat', 2
+'parameters/020.par', 'results/020.par', 'spectra/020.esr', 'results/020.dat', 2
+'parameters/030.par', 'results/030.par', 'spectra/030.esr', 'results/030.dat', 2
+'parameters/040.par', 'results/040.par', 'spectra/040.esr', 'results/040.dat', 2
+'parameters/050.par', 'results/050.par', 'spectra/050.esr', 'results/050.dat', 2
+'parameters/060.par', 'results/060.par', 'spectra/060.esr', 'results/060.dat', 2
+'parameters/070.par', 'results/070.par', 'spectra/070.esr', 'results/070.dat', 2
+'parameters/080.par', 'results/080.par', 'spectra/080.esr', 'results/080.dat', 2
+'parameters/090.par', 'results/090.par', 'spectra/090.esr', 'results/090.dat', 2
+'parameters/125.par', 'results/125.par', 'spectra/125.esr', 'results/125.dat', 2
+'parameters/145.par', 'results/145.par', 'spectra/145.esr', 'results/145.dat', 2
+'parameters/165.par', 'results/165.par', 'spectra/165.esr', 'results/165.dat', 2
+'parameters/180.par', 'results/180.par', 'spectra/180.esr', 'results/180.dat', 2
+end

@@ -1,0 +1,20 @@
+.blank-project h2 { margin: 0; font-size: 17px; }
+.blank-project-fields, .starter-form { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 20px; }
+.blank-project-fields { padding: 16px 14px; }
+.blank-project-fields label, .starter-form label, .synthetic-inputs > label:not(.truth-toggle), .snr-row > label { display: grid; gap: 5px; font-size: 13.5px; color: var(--muted); }
+.blank-project-fields input { width: 9.5em; }
+.blank-project-fields output { align-self: center; font-variant-numeric: tabular-nums; }
+.blank-project-fields output span { color: var(--muted); }
+.starter-form { padding-block: 4px; }
+.spectrum-tools-popup { position: relative; }
+.spectrum-tools-list { display: grid; position: absolute; z-index: 20; right: 0; top: calc(100% + 4px); width: max-content; max-width: min(260px, 85vw); padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--popover); box-shadow: 0 4px 14px #0003; }
+.spectrum-tools-list button { background: transparent; padding: 7px 11px; text-align: left; border: 0; border-radius: 4px; color: var(--text); white-space: normal; font-size: 14px; }
+.spectrum-tools-list button:hover:not(:disabled), .spectrum-tools-list button[aria-pressed=true] { background: var(--accent-bg); color: var(--accent); }
+.spectrum-tools-list hr { width: 100%; margin: 3px 0; border: none; border-top: 1px solid var(--line); }
+.tool-active-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.synthetic-inputs { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 0; }
+.synthetic-inputs p { margin: 0; font-size: 13.5px; }
+.snr-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+.snr-row input { width: 8.5em; }
+.truth-toggle { display: flex; align-items: center; gap: 7px; }
+.synthetic-error { padding: 0 16px; color: var(--danger); overflow-wrap: anywhere; }

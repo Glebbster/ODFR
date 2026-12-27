@@ -16,6 +16,21 @@ string(REGEX MATCH "^[0-9]+\\.[0-9]+\\.[0-9]+"
 
 project(ODFR VERSION "${ODFR4_PROJECT_VERSION}" LANGUAGES Fortran)
 
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+if(WIN32)
+  enable_language(RC)
+endif()
+
+function(odfr_windows_version target)
+  if(WIN32)
+    set(BINARY_NAME "${target}")
+    string(REPLACE "." "," FILE_VERSION "${PROJECT_VERSION}")
+    set(RELEASE_VERSION "${PROJECT_VERSION}")
+    configure_file(platforms/windows/version.rc.in "${ODFR4_GENERATED_DIR}/${target}.rc" @ONLY)
+    target_sources(${target} PRIVATE "${ODFR4_GENERATED_DIR}/${target}.rc")
+  endif()
+endfunction()
+
 option(ODFR4_BUILD_SERIAL "Build the single-process executable without an MPI installation" ON)
 option(ODFR4_BUILD_MPI "Build the real MPI executable" OFF)
 
@@ -23,7 +38,7 @@ if(NOT ODFR4_BUILD_SERIAL AND NOT ODFR4_BUILD_MPI)
   message(FATAL_ERROR "Enable ODFR4_BUILD_SERIAL, ODFR4_BUILD_MPI, or both")
 endif()
 
-set(ODFR4_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
+set(ODFR4_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/solver")
 set(ODFR4_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
 file(MAKE_DIRECTORY "${ODFR4_GENERATED_DIR}")
 configure_file(
@@ -100,49 +115,49 @@ function(odfr4_configure_target target_name)
 
   if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
     target_compile_options("${target_name}" PRIVATE
-      -fbacktrace
+      $<$<COMPILE_LANGUAGE:Fortran>:-fbacktrace
       -ffixed-line-length-132
       -std=legacy
       -fallow-invalid-boz
       -fallow-argument-mismatch
-      -fdec
-      $<$<CONFIG:Debug>:-fcheck=all>
-      $<$<CONFIG:Debug>:-ffpe-trap=invalid,zero,overflow>
+      -fdec>
+      $<$<AND:$<COMPILE_LANGUAGE:Fortran>,$<CONFIG:Debug>>:-fcheck=all>
+      $<$<AND:$<COMPILE_LANGUAGE:Fortran>,$<CONFIG:Debug>>:-ffpe-trap=invalid,zero,overflow>
     )
   endif()
 endfunction()
 
 if(ODFR4_BUILD_SERIAL)
-  add_executable(ODFR4_3_serial
+  add_executable(ODFR_serial
     ${ODFR4_SOURCES}
-    "${CMAKE_CURRENT_SOURCE_DIR}/compat/serial/mpi_stubs.f90"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/compat/serial/mpi_stubs.f90"
   )
-  target_include_directories(ODFR4_3_serial BEFORE PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/compat/serial"
+  target_include_directories(ODFR_serial BEFORE PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/compat/serial"
   )
-  set_target_properties(ODFR4_3_serial PROPERTIES OUTPUT_NAME ODFR5_serial)
-  odfr4_configure_target(ODFR4_3_serial)
+  odfr_windows_version(ODFR_serial)
+  odfr4_configure_target(ODFR_serial)
 endif()
 
 if(ODFR4_BUILD_MPI)
   find_package(MPI REQUIRED COMPONENTS Fortran)
-  add_executable(ODFR4_3_mpi ${ODFR4_SOURCES})
-  target_link_libraries(ODFR4_3_mpi PRIVATE MPI::MPI_Fortran)
-  set_target_properties(ODFR4_3_mpi PROPERTIES OUTPUT_NAME ODFR5_mpi)
-  odfr4_configure_target(ODFR4_3_mpi)
+  add_executable(ODFR_mpi ${ODFR4_SOURCES})
+  target_link_libraries(ODFR_mpi PRIVATE MPI::MPI_Fortran)
+  odfr_windows_version(ODFR_mpi)
+  odfr4_configure_target(ODFR_mpi)
 endif()
 
 include(CTest)
 option(ODFR4_TEST_STABILITY "Enable the ten-job stability scenarios" OFF)
 if(BUILD_TESTING)
-  add_executable(check_realft tests/check_realft.f90 src/REALFT.f src/gconvl.f)
+  add_executable(check_realft tests/check_realft.f90 src/solver/REALFT.f src/solver/gconvl.f)
   odfr4_configure_target(check_realft)
   add_test(NAME check_realft COMMAND check_realft)
 
   add_executable(cscg_completed_steps
     tests/cscg/completed_steps.for
-    src/cscg.f src/cgltrimy.f src/cfs.f src/scmvm.f
-    src/zaxpy.f src/zaypx.f src/zdotu.f
+    src/solver/cscg.f src/solver/cgltrimy.f src/solver/cfs.f src/solver/scmvm.f
+    src/solver/zaxpy.f src/solver/zaypx.f src/solver/zdotu.f
   )
   odfr4_configure_target(cscg_completed_steps)
   add_test(NAME cscg_completed_steps COMMAND cscg_completed_steps)
@@ -207,12 +222,12 @@ if(BUILD_TESTING)
     endfunction()
 
     if(ODFR4_BUILD_SERIAL)
-      odfr4_add_user_tests(serial serial "$<TARGET_FILE:ODFR4_3_serial>")
+      odfr4_add_user_tests(serial serial "$<TARGET_FILE:ODFR_serial>")
     endif()
     if(ODFR4_BUILD_MPI)
       odfr4_add_user_tests(mpi_2 mpi
         "${MPIEXEC_EXECUTABLE}" "${MPIEXEC_NUMPROC_FLAG}" 2
-        ${MPIEXEC_PREFLAGS} "$<TARGET_FILE:ODFR4_3_mpi>" ${MPIEXEC_POSTFLAGS})
+        ${MPIEXEC_PREFLAGS} "$<TARGET_FILE:ODFR_mpi>" ${MPIEXEC_POSTFLAGS})
     endif()
 
     function(odfr4_add_cache_tests suffix mode ranks)
@@ -237,19 +252,19 @@ if(BUILD_TESTING)
     endfunction()
 
     if(ODFR4_BUILD_SERIAL)
-      odfr4_add_cache_tests(serial serial 1 "$<TARGET_FILE:ODFR4_3_serial>")
+      odfr4_add_cache_tests(serial serial 1 "$<TARGET_FILE:ODFR_serial>")
     endif()
     if(ODFR4_BUILD_MPI)
       odfr4_add_cache_tests(mpi_2 mpi 2
         "${MPIEXEC_EXECUTABLE}" "${MPIEXEC_NUMPROC_FLAG}" 2
-        ${MPIEXEC_PREFLAGS} "$<TARGET_FILE:ODFR4_3_mpi>" ${MPIEXEC_POSTFLAGS})
+        ${MPIEXEC_PREFLAGS} "$<TARGET_FILE:ODFR_mpi>" ${MPIEXEC_POSTFLAGS})
     endif()
   endif()
 
   if(ODFR4_BUILD_SERIAL)
     add_test(NAME smoke_serial
       COMMAND "${CMAKE_COMMAND}"
-        "-DODFR4_PROGRAM=$<TARGET_FILE:ODFR4_3_serial>"
+        "-DODFR4_PROGRAM=$<TARGET_FILE:ODFR_serial>"
         "-DODFR4_INPUT_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke/input"
         "-DODFR4_RUN_ROOT=${CMAKE_CURRENT_BINARY_DIR}/tests"
         "-DODFR4_TEST_NAME=serial"
@@ -260,7 +275,7 @@ if(BUILD_TESTING)
 
     add_test(NAME hgo_h2_rt_serial
       COMMAND "${CMAKE_COMMAND}"
-        "-DODFR4_PROGRAM=$<TARGET_FILE:ODFR4_3_serial>"
+        "-DODFR4_PROGRAM=$<TARGET_FILE:ODFR_serial>"
         "-DODFR4_INPUT_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests/hgo_h2_rt/input"
         "-DODFR4_RUN_ROOT=${CMAKE_CURRENT_BINARY_DIR}/tests"
         "-DODFR4_TEST_NAME=hgo_h2_rt_serial"
@@ -275,7 +290,7 @@ if(BUILD_TESTING)
   if(ODFR4_BUILD_MPI)
     add_test(NAME smoke_mpi_2
       COMMAND "${CMAKE_COMMAND}"
-        "-DODFR4_PROGRAM=$<TARGET_FILE:ODFR4_3_mpi>"
+        "-DODFR4_PROGRAM=$<TARGET_FILE:ODFR_mpi>"
         "-DODFR4_INPUT_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke/input"
         "-DODFR4_RUN_ROOT=${CMAKE_CURRENT_BINARY_DIR}/tests"
         "-DODFR4_TEST_NAME=mpi_2"
@@ -289,7 +304,7 @@ if(BUILD_TESTING)
 
     add_test(NAME hgo_h2_rt_mpi_2
       COMMAND "${CMAKE_COMMAND}"
-        "-DODFR4_PROGRAM=$<TARGET_FILE:ODFR4_3_mpi>"
+        "-DODFR4_PROGRAM=$<TARGET_FILE:ODFR_mpi>"
         "-DODFR4_INPUT_DIR=${CMAKE_CURRENT_SOURCE_DIR}/tests/hgo_h2_rt/input"
         "-DODFR4_RUN_ROOT=${CMAKE_CURRENT_BINARY_DIR}/tests"
         "-DODFR4_TEST_NAME=hgo_h2_rt_mpi_2"

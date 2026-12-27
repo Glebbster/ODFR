@@ -9,7 +9,7 @@ shared and local tensor links during fitting, invalid counts and parent referenc
 and a zero first amplitude. Cross-call fitting
 also checks the DAT mode for NL2SNO and MINPACK.
 
-The observer test checks recording off by default (unset, empty, invalid and zero settings), explicit opt-in, accepted-state and rollback handling, trajectory preservation and output failure. [Manual-experiment examples](manual-experiments/README.md) are run separately on writable copies.
+The observer test checks recording off by default (unset, empty, invalid and zero settings), explicit opt-in, accepted-state and rollback handling, trajectory preservation and output failure. [Studies](../examples/Studies/GO-Membranes-Orientational-Order/) are run separately on writable copies.
 
 ## Карта проверок ODFR
 

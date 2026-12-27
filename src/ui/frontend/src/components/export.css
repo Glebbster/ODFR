@@ -1,0 +1,9 @@
+.spectrum-export { position: relative; }
+.export-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + 4px); padding: 10px; min-width: 190px; border: 1px solid var(--line); border-radius: 6px; background: var(--popover); color: var(--text); font-weight: normal; }
+.export-menu label, .export-actions { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.export-actions { margin-top: 9px; }
+.export-menu small { display: block; margin-top: 6px; overflow-wrap: anywhere; }
+.auto-calc { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; }
+.auto-calc input { accent-color: var(--accent); }
+.auto-timing { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+.auto-slow { color: var(--warn); }

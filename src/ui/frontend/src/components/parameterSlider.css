@@ -1,0 +1,123 @@
+.par-slider-bar {
+  flex: none;
+  display: grid;
+  gap: 5px;
+  padding: 7px 11px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--control) 48%, var(--panel));
+}
+
+.par-slider-hint {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.par-slider-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.par-slider-name {
+  font-size: 13.5px;
+  font-weight: 620;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.par-slider-value {
+  font-size: 13.5px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.par-slider-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--control);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.par-slider-controls {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.par-slider-controls .segmented {
+  padding: 1px;
+}
+
+.par-slider-controls .segmented button {
+  padding: 2px 7px;
+  font-size: 12px;
+}
+
+.par-slider-reset {
+  width: 26px;
+  height: 26px;
+}
+
+.par-slider-track {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.par-slider-bound {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+  user-select: none;
+}
+
+input[type="range"].par-slider-range {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+input[type="range"].par-slider-range:disabled {
+  cursor: default;
+}
+
+.param-cell[data-slider-active="true"] .param-cell-label,
+.scalar[data-slider-active="true"] > label {
+  color: var(--accent);
+}
+
+.param-cell[data-slider-active="true"] input.number,
+.scalar[data-slider-active="true"] input.number {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}

@@ -1,0 +1,12 @@
+.convergence-chart { flex: 0 0 auto; position: relative; border-top: 1px solid var(--line); padding: 6px 12px 0; color: var(--muted); font-size: 13px; }
+.convergence-chart header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.convergence-controls { display: inline-flex; align-items: center; gap: 6px; }
+.convergence-chart [role="group"] { display: inline-flex; gap: 2px; }
+.convergence-chart button { background: transparent; padding: 1px 6px; border-radius: 4px; color: var(--muted); }
+.convergence-chart button[aria-pressed="true"] { color: var(--accent); background: var(--accent-bg); }
+.convergence-chart .convergence-close { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border-radius: 4px; color: var(--muted); }
+.convergence-chart .convergence-close:hover { background: var(--hover); color: var(--text); }
+.convergence-empty { padding-bottom: 8px; }
+.convergence-empty .fit-empty-meta { margin: 4px 0 0; }
+.convergence-plot { width: 100%; height: 100px; }
+.convergence-note { position: absolute; inset: 52% 0 auto; text-align: center; }
