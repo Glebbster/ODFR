@@ -381,6 +381,7 @@ button.stop:not(:disabled) { color: var(--error); }
 .chart-empty svg { color: var(--accent); margin-bottom: 4px; }
 .chart-empty strong { font-size: 17px; color: var(--text); font-weight: 600; }
 .legend { flex: none; padding: 8px 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; font-size: 14px; }
+.saved-curve-notice { color: var(--strong); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 .curve-options { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 15px; }
 .legend-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
 .legend-actions .button { height: 32px; font-size: 13px; }

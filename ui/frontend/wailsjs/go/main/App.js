@@ -18,6 +18,10 @@ export function CheckExternalChangesForModeling(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['CheckExternalChangesForModeling'](arg1, arg2, arg3, arg4);
 }
 
+export function CheckWorkspaceFiles(arg1, arg2) {
+  return window['go']['main']['App']['CheckWorkspaceFiles'](arg1, arg2);
+}
+
 export function ClearDraftCache(arg1, arg2) {
   return window['go']['main']['App']['ClearDraftCache'](arg1, arg2);
 }

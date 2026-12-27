@@ -190,6 +190,38 @@ export function stripFileExtension(path: string | undefined): string {
   return stem || base;
 }
 
+type SavedCurve = Pick<Spectrum, 'path' | 'metadata'>;
+
+function relativeSource(path: string | undefined, dir: string) {
+  const clean = (value: string) => value.trim().replaceAll('\\', '/').replace(/^(?:\.\/)+/, '');
+  const value = clean(path ?? '');
+  const prefix = clean(dir).replace(/\/+$/, '') + '/';
+  const windows = /^[a-z]:|^\/\//i.test(prefix);
+  const key = (s: string) => windows ? s.toLowerCase() : s;
+  return dir && key(value).startsWith(key(prefix)) ? value.slice(prefix.length) : value;
+}
+
+// A NAM edit changes the next run's inputs and destinations, not saved DAT
+// samples. The DAT header identifies the *input* PAR even after a fit.
+export function resolveSpectrumSources({ dir = '', parIn, parOut, start, finish }: {
+  dir?: string; parIn?: string; parOut?: string; start?: SavedCurve | null; finish?: SavedCurve | null;
+}) {
+  const raw = start?.metadata?.parameter_file;
+  const recorded = relativeSource(typeof raw === 'string' ? raw : undefined, dir);
+  const selected = relativeSource(parIn, dir);
+  const startDat = relativeSource(start?.path, dir);
+  const finishDat = relativeSource(finish?.path, dir);
+  const key = (path: string) => /^[a-z]:|^\/\//i.test(dir.replaceAll('\\', '/')) ? path.toLowerCase() : path;
+  const differentStart = !!start && (!recorded || key(recorded) !== key(selected));
+  const differentResult = !!finishDat && !!parOut &&
+    key(stripFileExtension(finishDat)) !== key(stripFileExtension(parOut));
+  return {
+    startFile: start ? recorded || startDat : selected,
+    finishFile: finish ? finishDat : parOut,
+    startDat, differentStart, differentResult, unknownStart: !!start && !recorded,
+  };
+}
+
 function parentPlusStem(path: string | undefined): string {
   const raw = path?.trim();
   if (!raw) return '';

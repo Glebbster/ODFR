@@ -191,6 +191,7 @@ type publication struct {
 	from      string
 	to        string
 	optional  bool
+	preview   bool // start DAT, replaceable by a single calculation
 	header    []byte
 	format    outputFormat
 	odfType   int

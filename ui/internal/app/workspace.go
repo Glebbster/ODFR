@@ -210,6 +210,12 @@ func (svc *Service) readWorkspaceForTarget(dir, selectedNam, label string) (*Wor
 	return out, target, nil
 }
 
+// CheckWorkspaceFiles examines only the draft's paths. It must not reload the
+// saved NAM, update the editor revision or create files in the workspace.
+func (svc *Service) CheckWorkspaceFiles(dir string, nam odfr.NamFile) []workspace.FileStatus {
+	return workspace.Files(dir, &nam)
+}
+
 func (svc *Service) ScanFolderForInit(dir string) (*workspace.InitScan, error) {
 	return workspace.Scan(dir)
 }

@@ -14,6 +14,8 @@ export function CheckExternalChanges(arg1:string,arg2:string,arg3:string):Promis
 
 export function CheckExternalChangesForModeling(arg1:string,arg2:string,arg3:string,arg4:string):Promise<app.ExternalChangeStatus>;
 
+export function CheckWorkspaceFiles(arg1:string,arg2:odfr.NamFile):Promise<Array<workspace.FileStatus>>;
+
 export function ClearDraftCache(arg1:string,arg2:string):Promise<void>;
 
 export function ClearModelingDraftCache(arg1:string,arg2:string,arg3:string):Promise<void>;

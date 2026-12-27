@@ -16,7 +16,7 @@ import { modelingStrings } from '../i18n/modelingStrings';
 import { uiStrings } from '../i18n/uiStrings';
 import {
   buildSpectrumMarkLine, defaultVisibility, deltaSse, fieldWindowOverlays, findNearestMarkerIndex, metric, pairedPoints,
-  resolveCurveFileLabels, sampleCurveAtX, spectrumTooltipPosition, toggleCurve,
+  resolveCurveFileLabels, type resolveSpectrumSources, sampleCurveAtX, spectrumTooltipPosition, toggleCurve,
   type CurveKey, type Point,
 } from '../spectrum';
 import { getMetricTooltip, type TooltipEntry } from '../tooltips';
@@ -173,7 +173,7 @@ export function SpectrumPanel({
   psiAngle?: number | null;
   taskKey?: string;
   zoomKey?: string;
-  spectrumFiles?: { specIn?: string; parIn?: string; parOut?: string };
+  spectrumFiles?: ReturnType<typeof resolveSpectrumSources> & { specIn?: string };
 }) {
   const persistedTaskView = useViewStore((state) => (taskKey ? state.tasks[taskKey] ?? DEFAULT_TASK_VIEW : DEFAULT_TASK_VIEW));
   const [localVisible, setLocalVisible] = useState(defaultVisibility);
@@ -297,12 +297,12 @@ export function SpectrumPanel({
   const colors = chartPalettes[theme];
   const curveFileLabels = useMemo(() => resolveCurveFileLabels({
     specIn: spectrumFiles?.specIn,
-    parIn: spectrumFiles?.parIn ?? inputs?.pars[spectrum]?.path,
-    parOut: spectrumFiles?.parOut ?? data?.resultPar?.path,
+    parIn: spectrumFiles?.startFile ?? inputs?.pars[spectrum]?.path,
+    parOut: spectrumFiles?.finishFile ?? data?.finish?.path,
     fallbackExp: t.exp,
     fallbackStart: t.start,
     fallbackFinish: t.finish,
-  }), [spectrumFiles?.specIn, spectrumFiles?.parIn, spectrumFiles?.parOut, inputs?.pars, spectrum, data?.resultPar?.path, t.exp, t.start, t.finish]);
+  }), [spectrumFiles?.specIn, spectrumFiles?.startFile, spectrumFiles?.finishFile, inputs?.pars, spectrum, data?.finish?.path, t.exp, t.start, t.finish]);
 
   const { main, residual, starts, finishes, compareEntry } = useMemo(() => {
     const start = data?.start;
@@ -1267,7 +1267,9 @@ export function SpectrumPanel({
         </button>
       </div>
       <SpectrumExport chart={chart} language={language} background={colors.background} spectrum={spectrum}
-        inputs={inputs} result={result} view={data} startFractions={startFractions} finishFractions={finishFractions} />
+        inputs={inputs} result={result} view={data}
+        startFractions={spectrumFiles?.differentStart ? [] : startFractions}
+        finishFractions={spectrumFiles?.differentResult ? [] : finishFractions} />
     </header>
     {(rulerActive || markers.length > 0) && <div className="epr-strip ruler-strip">
       {markers.length === 0 && <span>{t.rulerClickA}</span>}
@@ -1351,6 +1353,11 @@ export function SpectrumPanel({
             >
               <X size={13} />
             </button>
+          </span>
+        )}
+        {spectrumFiles?.differentStart && (
+          <span className="saved-curve-notice" data-testid="previous-start" title={spectrumFiles.startDat}>
+            {spectrumFiles.unknownStart ? u.unknownStart : u.previousStart}
           </span>
         )}
         {!weightProfile && windowOverlay.active && <span className="field-key" title={fieldWindowTooltip}>{t.fieldWindow}</span>}

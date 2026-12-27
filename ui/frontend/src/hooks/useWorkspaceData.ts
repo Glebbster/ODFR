@@ -69,6 +69,7 @@ export function useWorkspaceData({
   onClearCompare,
 }: WorkspaceDataParams): WorkspaceDataResult {
   const [view, setView] = useState<View | null>(null);
+  const [loadedSource, setLoadedSource] = useState('');
   const [spectrumBusy, setSpectrumBusy] = useState(false);
   const [runListState, setRunListState] = useState<{ token: string; runs: RunSummary[] } | null>(null);
   const [runResultState, setRunResultState] = useState<{ token: string; value: RunResult } | null>(null);
@@ -96,7 +97,14 @@ export function useWorkspaceData({
   const canShowSeries = (saved?.nam?.tasks[task]?.spectra.length ?? 0) > 1;
 
   const baseToken = dir && namPath ? `${dir}|${namPath}|${revision}|${runSeq}` : '';
-  const spectrumToken = hasSpectrum ? `${baseToken}|${task}|${spectrum}|${appliedLabel}` : '';
+  // Never pair an old view (including its result PAR and fractions) with
+  // a new assignment while the replacement is still loading. Preserve the
+  // displayed curves during normal refreshes of the same files.
+  const source = hasSpectrum ? JSON.stringify([
+    dir, namPath, task, spectrum, appliedLabel, saved?.activeModelId,
+    saved?.nam?.tasks[task]?.spectra[spectrum], saved?.nam?.tasks[task]?.odfIn, saved?.nam?.tasks[task]?.odfOut,
+  ]) : '';
+  const spectrumToken = source ? JSON.stringify([source, revision, runSeq]) : '';
   const runListToken = baseToken ? `${baseToken}|${task}` : '';
 
   const clearCompareCaches = useCallback(() => {
@@ -123,6 +131,7 @@ export function useWorkspaceData({
       .LoadSpectrumView({ dir, namPath, label: appliedLabel, task, spectrum })
       .then((value) => {
         if (current) {
+          setLoadedSource(source);
           setView(value);
           setSpectrumBusy(false);
         }
@@ -137,7 +146,7 @@ export function useWorkspaceData({
     return () => {
       current = false;
     };
-  }, [appliedLabel, dir, namPath, spectrum, spectrumToken, task]);
+  }, [appliedLabel, dir, namPath, source, spectrum, spectrumToken, task]);
 
   // 2. Saved run list for the current task.
   useEffect(() => {
@@ -307,7 +316,7 @@ export function useWorkspaceData({
   }, [pars, odf]);
 
   return {
-    view,
+    view: loadedSource === source ? view : null,
     setView,
     spectrumBusy,
     runs,

@@ -237,7 +237,7 @@ func (m *Manager) publishStaged(ctx context.Context, active *activeRun, req Requ
 	if err := plan.verifyPublication(); err != nil {
 		return err
 	}
-	result.PublishedPaths, result.PublishedFingerprints, err = publishWithFingerprints(plan.outputs)
+	result.PublishedPaths, result.PublishedFingerprints, err = publishWithFingerprints(plan.outputs, req.Mode)
 	if err != nil {
 		return err
 	}
@@ -312,12 +312,12 @@ func (plan stagedPlan) verifyPublication() error {
 		return fmt.Errorf("verify current NAM inputs: %w", err)
 	}
 	var currentTarget *workspace.RunTarget
-	if plan.target != nil && plan.target.Managed {
+	if plan.target != nil && plan.target.Label != "" {
 		currentTarget, err = workspace.ResolveRunTarget(dir, selected.Nam, plan.target.Label)
 		if err != nil {
-			return fmt.Errorf("verify managed modeling target: %w", err)
+			return fmt.Errorf("verify modeling target: %w", err)
 		}
-		if !currentTarget.Managed || currentTarget.ModelID != plan.target.ModelID {
+		if currentTarget.Managed != plan.target.Managed || currentTarget.ModelID != plan.target.ModelID {
 			return errors.New("managed modeling changed while the solver was running")
 		}
 	}
@@ -433,6 +433,41 @@ func copyStableInput(source, target string) error {
 	return nil
 }
 
+func countResultPaths(dir string, nam *odfr.NamFile, managed bool, counts map[string]int) error {
+	add := func(path string) error {
+		if strings.TrimSpace(path) == "" {
+			return nil
+		}
+		key, err := workspace.CanonicalPath(workspace.Resolve(dir, path))
+		if err != nil {
+			return err
+		}
+		counts[key]++
+		return nil
+	}
+	for _, task := range nam.Tasks {
+		if strings.TrimSpace(task.OdfOut) != "" {
+			if err := add(task.OdfOut); err != nil {
+				return err
+			}
+			for _, aux := range auxiliaryOutputs("", dir, "", task.OdfOut, managed) {
+				if err := add(aux.to); err != nil {
+					return err
+				}
+			}
+		}
+		for _, spec := range task.Spectra {
+			if err := add(spec.ParOut); err != nil {
+				return err
+			}
+			if err := add(spec.SpecOut); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 func outputKeys(dir string, nam *odfr.NamFile, target *workspace.RunTarget, outputs []publication) ([]string, error) {
 	protected := []string{workspace.CanonicalNam, nam.Path, "temp 1.par", "history", "weight", "weight.dat"}
 	for _, task := range nam.Tasks {
@@ -449,6 +484,20 @@ func outputKeys(dir string, nam *odfr.NamFile, target *workspace.RunTarget, outp
 			protected = append(protected, task.OdfIn)
 			for _, spec := range task.Spectra {
 				protected = append(protected, spec.ParIn, spec.SpecIn)
+			}
+		}
+	}
+	// Check declarations independently of the filtered write plan. A preview
+	// can never replace a declared result, and a new result must have a
+	// single owner even if the other task already has a partial result.
+	results := make(map[string]int)
+	if slices.ContainsFunc(outputs, func(p publication) bool { return p.preview }) {
+		if err := countResultPaths(dir, nam, false, results); err != nil {
+			return nil, err
+		}
+		if target != nil && target.Effective != nil && target.Label != "" {
+			if err := countResultPaths(dir, target.Effective, target.Managed, results); err != nil {
+				return nil, err
 			}
 		}
 	}
@@ -469,7 +518,7 @@ func outputKeys(dir string, nam *odfr.NamFile, target *workspace.RunTarget, outp
 		if err != nil {
 			return nil, err
 		}
-		if occupied[key] {
+		if occupied[key] || results[key] > 1 || (output.preview && results[key] != 0) {
 			return nil, fmt.Errorf("output %s overlaps an input or another output", output.to)
 		}
 		occupied[key] = true

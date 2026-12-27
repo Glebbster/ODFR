@@ -16,6 +16,7 @@ import {
   type Theme,
 } from '../api';
 import type { Text } from '../i18n';
+import { useWorkspaceFiles } from '../hooks/useWorkspaceFiles';
 import { modelingStrings } from '../i18n/modelingStrings';
 import { namBuilderStrings } from '../i18n/namBuilderStrings';
 import type { BuilderMode } from '../namBuilder';
@@ -27,7 +28,7 @@ import { BlankProjectCard } from './SyntheticWorkspace';
 export function localPath(dir: string, selected: string) {
   const root = dir.replaceAll('\\', '/').replace(/\/$/, '');
   const path = selected.replaceAll('\\', '/');
-  const inside = /^[a-z]:/i.test(root) ? path.toLowerCase().startsWith(root.toLowerCase() + '/') : path.startsWith(root + '/');
+  const inside = (/^[a-z]:/i.test(root) || root.startsWith('//')) ? path.toLowerCase().startsWith(root.toLowerCase() + '/') : path.startsWith(root + '/');
   return inside ? path.slice(root.length + 1) : selected;
 }
 
@@ -129,6 +130,7 @@ export function WorkspaceTab({
     </button>
   );
 
+  const status = useWorkspaceFiles(data, onError);
   const blank = !data?.scan?.spectra?.length && !data?.scan?.pars?.length;
   return <main className="workspace-scroll">
     <div className="workspace-content">
@@ -174,12 +176,14 @@ export function WorkspaceTab({
         {data.activeManaged && <p className="muted">{modelingStrings[language].sharedNam}</p>}
         <div className="job-list">
           {data.nam.tasks.map((task, taskIndex) => {
-            const files = data.files?.filter((file) => file.task === taskIndex + 1) ?? [];
+            const files = status.files?.filter((file) => file.task === taskIndex + 1) ?? [];
             const fileLabel = (role: FileRole) => t[role];
             function row(role: FileRole, pathValue: string, apply: (next: NamFile, value: string) => void, spectrum = 0) {
               const listed = files.find((file) => file.role === role && file.spectrum === spectrum);
               if (data!.activeManaged && listed) pathValue = localPath(data!.dir, listed.path);
-              const exists = listed?.exists && localPath(data!.dir, listed.path) === localPath(data!.dir, pathValue);
+              const same = listed && localPath(data!.dir, listed.path) === localPath(data!.dir, pathValue);
+              const exists = same && listed.exists;
+              const checking = status.checking && !same && !exists && !!pathValue.trim();
               const output = role.endsWith('Out');
               const missingOutput = output && !pathValue.trim();
               const canChoose = role !== 'weight' && !data!.activeManaged;
@@ -187,11 +191,16 @@ export function WorkspaceTab({
                 <th scope="row">{fileLabel(role)}</th>
                 <td>{canChoose ? <input className="inline-path mono" aria-label={`${t.task} ${taskIndex + 1} · ${spectrum || ''} ${fileLabel(role)}`}
                   value={pathValue} disabled={busy} onChange={(e) => edit((draft) => apply(draft, e.target.value))} /> : <code>{pathValue}</code>}</td>
-                <td><span className="file-status" data-status={exists ? 'found' : output && !missingOutput ? 'pending' : 'missing'}>
-                  {exists ? <><Check size={12} />{t.found}</> : missingOutput ? t.emptyOutput : output ? t.pendingOutput : t.missing}</span></td>
+                <td><span className="file-status" data-status={checking ? 'checking' : exists ? 'found' : output && !missingOutput ? 'pending' : 'missing'}>
+                  {checking ? t.checkingFile : exists ? <><Check size={12} />{t.found}</> : missingOutput ? t.emptyOutput : output ? t.pendingOutput : t.missing}</span></td>
                 <td><div className="workspace-row-actions">
                   {canChoose && <button className="icon-btn" aria-label={`${t.chooseFile} · ${fileLabel(role)}`} title={t.chooseFile} disabled={busy}
-                    onClick={() => void pickFile(t.chooseFile, role).then((value) => { if (value) edit((draft) => apply(draft, localPath(data!.dir, value))); })}>
+                    onClick={() => void pickFile(t.chooseFile, role).then((value) => {
+                      if (!value) return;
+                      const next = localPath(data!.dir, value);
+                      if (next === pathValue) status.recheck();
+                      else edit((draft) => apply(draft, next));
+                    })}>
                     <FolderOpen size={15} /></button>}
                   {role === 'specIn' && exists && <button type="button" className="button subtle workspace-prep-btn"
                     title={t.prepareEsrHint} aria-label={t.prepareEsr}
@@ -224,9 +233,9 @@ export function WorkspaceTab({
             </section>;
           })}
         </div>
-        {!!data.files?.some((file) => file.role === 'weight') && <p className="weights-row"><strong>{t.scanWeights}</strong>{data.files.filter((file) => file.role === 'weight').map((file) => <code key={file.path}>{file.path}</code>)}</p>}
+        {!!status.files?.some((file) => file.role === 'weight') && <p className="weights-row"><strong>{t.scanWeights}</strong>{status.files.filter((file) => file.role === 'weight').map((file) => <code key={file.path}>{file.path}</code>)}</p>}
         <footer>
-          {!hasAllOutputPaths(data.nam) && <button className="button subtle" disabled={busy}
+          {!data.activeManaged && !hasAllOutputPaths(data.nam) && <button className="button subtle" disabled={busy}
             onClick={() => edit((nam) => fillMissingOutputPaths(nam, data.dir))}>{t.fillOutputs}</button>}
           <button className="button primary" disabled={busy} onClick={() => onModel(0, 0)}>{t.model}<ArrowRight size={16} /></button>
         </footer>

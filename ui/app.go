@@ -168,6 +168,10 @@ func (a *App) ClearModelingDraftCache(dir, namPath, modelID string) error {
 	return app.TransportError(a.appService().ClearModelingDraftCache(dir, namPath, modelID))
 }
 
+func (a *App) CheckWorkspaceFiles(dir string, nam odfr.NamFile) []workspace.FileStatus {
+	return a.appService().CheckWorkspaceFiles(dir, nam)
+}
+
 func (a *App) ScanFolderForInit(dir string) (*workspace.InitScan, error) {
 	return transportResult(a.appService().ScanFolderForInit(dir))
 }

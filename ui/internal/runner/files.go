@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -231,7 +232,9 @@ func (files runFiles) guiNam(nam *odfr.NamFile, target *workspace.RunTarget, inp
 		if err != nil {
 			return nil, nil, err
 		}
-		// A single calculation on a fit deck updates only its starting spectrum.
+		// Kcontrol=2 can initialise a fresh task. A later Calc only refreshes
+		// its start curves, even when just part of the old result survives.
+		taskBegin := len(outputs)
 		publishFinal := !start && (!calc || firstPar.Kcontrol == 2)
 		alias := fmt.Sprintf("%s%d", phase, i+1)
 		if calc && firstPar.Kcontrol != 2 {
@@ -261,16 +264,15 @@ func (files runFiles) guiNam(nam *odfr.NamFile, target *workspace.RunTarget, inp
 				datHeader = []byte(fmt.Sprintf(" %-15s, %-15s, %-15s, %-15s",
 					"ODFR5", ls.SpecIn, ls.ParIn, l.OdfIn))
 			}
-			addDat := func(destination string) {
+			addDat := func(destination string, preview bool) {
 				if strings.TrimSpace(destination) == "" {
 					return
 				}
 				outputs = append(outputs, publication{from: files.stage(rs.SpecOut), to: workspace.Resolve(files.dir, destination),
-					format: outputSpectrum, header: datHeader})
+					format: outputSpectrum, header: datHeader, preview: preview})
 			}
 			if start || calc {
-				startDest := target.StartPath(i, j)
-				addDat(startDest)
+				addDat(target.StartPath(i, j), true)
 			}
 			if publishFinal {
 				if strings.TrimSpace(ls.ParOut) != "" {
@@ -280,7 +282,26 @@ func (files runFiles) guiNam(nam *odfr.NamFile, target *workspace.RunTarget, inp
 					}
 					outputs = append(outputs, output)
 				}
-				addDat(ls.SpecOut)
+				addDat(ls.SpecOut, false)
+			}
+		}
+		if calc && publishFinal {
+			taskOutputs := outputs[taskBegin:]
+			for _, file := range taskOutputs {
+				if file.preview {
+					continue
+				}
+				_, err := os.Lstat(file.to)
+				if errors.Is(err, os.ErrNotExist) {
+					continue
+				}
+				if err != nil {
+					return nil, nil, err
+				}
+				// Do not splice a new PAR or ODF into an older spectrum series.
+				taskOutputs = slices.DeleteFunc(taskOutputs, func(p publication) bool { return !p.preview })
+				outputs = outputs[:taskBegin+len(taskOutputs)]
+				break
 			}
 		}
 	}

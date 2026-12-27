@@ -21,6 +21,7 @@ import type { Text } from '../i18n';
 import { isotropicTask, odfForType, showSpectrumPicker } from '../odfWorkspace';
 import { appendSite, effectiveOdfInput, fillMissingOutputPaths, removeSiteAt } from '../parameters';
 import { describeOdfEdit, describeParEdit } from '../undoDescribe';
+import { resolveSpectrumSources } from '../spectrum';
 import type { SeriesLayout } from '../series';
 import type { ChangeOptions } from '../store';
 import type { ActiveStep, LogLine } from '../store/runMachine';
@@ -199,13 +200,14 @@ export function ModelingScreen({
   const activeTaskRow = nam?.tasks[task];
   const resolvedParOut = relWorkspacePath(visibleView?.resultPar?.path, activeSpectrumRow?.parOut);
   const resolvedOdfOut = relWorkspacePath(visibleView?.resultOdf?.path, activeTaskRow?.odfOut);
-  const spectrumFiles = activeSpectrumRow
-    ? {
-      specIn: activeSpectrumRow.specIn,
-      parIn: activeSpectrumRow.parIn,
-      parOut: resolvedParOut,
-    }
-    : undefined;
+  const inputPath = activeEditableLabel ? par?.path ?? activeSpectrumRow?.parIn : activeSpectrumRow?.parIn;
+  const spectrumFiles = {
+    specIn: visibleView?.experiment?.path || activeSpectrumRow?.specIn,
+    ...resolveSpectrumSources({
+      dir, parIn: inputPath, parOut: resolvedParOut,
+      start: visibleView?.start, finish: visibleView?.finish,
+    }),
+  };
   const odfFiles = activeTaskRow
     ? {
       odfIn: activeTaskRow.odfIn,
@@ -213,7 +215,7 @@ export function ModelingScreen({
     }
     : undefined;
   const parSourceFiles = {
-    parIn: activeSpectrumRow?.parIn ?? par?.path,
+    parIn: inputPath ?? par?.path,
     parOut: resolvedParOut,
     odfIn: activeTaskRow?.odfIn ?? odf?.path,
     odfOut: resolvedOdfOut,
@@ -362,7 +364,7 @@ export function ModelingScreen({
       </div>
       <div className="parameter-wrapper">
         {tab !== 'odf' && !allLinksMatch && <p className="stable-notice">{t.saveLinks}</p>}
-        {!fitOutputsReady && <div className="stable-notice notice-action">
+        {!fitOutputsReady && !activeEditableLabel && <div className="stable-notice notice-action">
           <span>{t.emptyOutputsNotice}</span>
           <button
             type="button"
@@ -370,7 +372,7 @@ export function ModelingScreen({
             disabled={editingLocked}
             onClick={() => change(
               (snapshot) => {
-                if (snapshot.nam) fillMissingOutputPaths(snapshot.nam, snapshot.dir);
+                if (snapshot.nam && !snapshot.activeManaged) fillMissingOutputPaths(snapshot.nam, snapshot.dir);
               },
               { manualSave: true, label: t.fillOutputs },
             )}
@@ -431,8 +433,8 @@ export function ModelingScreen({
             resultLabel={appliedLabel}
             canPromote={canPromote}
             onPromote={onPromote}
-            startFractions={startFractions}
-            finishFractions={finishFractions}
+            startFractions={spectrumFiles.differentStart ? NO_FRACTIONS : startFractions}
+            finishFractions={spectrumFiles.differentResult ? NO_FRACTIONS : finishFractions}
             runsPanel={
               <RunHistoryPanel
                 runs={runs}

@@ -18,16 +18,17 @@ type preparedOutput struct {
 	target      string
 	replacement string
 	backup      string
+	createOnly  bool
 }
 
 // publish prepares every replacement before touching any existing outputs.
 // If an installation fails, earlier changes are rolled back in reverse order.
 func publish(outputs []publication) error {
-	_, _, err := publishWithFingerprints(outputs)
+	_, _, err := publishWithFingerprints(outputs, ModeFit)
 	return err
 }
 
-func publishWithFingerprints(outputs []publication) ([]string, map[string][32]byte, error) {
+func publishWithFingerprints(outputs []publication, runMode string) ([]string, map[string][32]byte, error) {
 	prepared := make([]preparedOutput, 0, len(outputs))
 	defer func() {
 		for _, file := range prepared {
@@ -70,6 +71,10 @@ func publishWithFingerprints(outputs []publication) ([]string, map[string][32]by
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
 			return nil, nil, err
 		}
+		createOnly := runMode == ModeCalc && !file.preview
+		if createOnly && previous != nil {
+			return nil, nil, fmt.Errorf("result appeared during calculation: %s", file.to)
+		}
 		mode := os.FileMode(0o644)
 		if previous != nil {
 			if !previous.Mode().IsRegular() {
@@ -82,7 +87,7 @@ func publishWithFingerprints(outputs []publication) ([]string, map[string][32]by
 		if err != nil {
 			return nil, nil, err
 		}
-		prepared = append(prepared, preparedOutput{target: file.to, replacement: replacement})
+		prepared = append(prepared, preparedOutput{target: file.to, replacement: replacement, createOnly: createOnly})
 		paths = append(paths, file.to)
 		fingerprints[file.to] = [32]byte(hash.Sum(nil))
 		if previous != nil {
@@ -97,7 +102,11 @@ func publishWithFingerprints(outputs []publication) ([]string, map[string][32]by
 		}
 	}
 	for i, file := range prepared {
-		if err := os.Rename(file.replacement, file.target); err != nil {
+		install := os.Rename
+		if file.createOnly {
+			install = installNewResult
+		}
+		if err := install(file.replacement, file.target); err != nil {
 			for j := i - 1; j >= 0; j-- {
 				previous := &prepared[j]
 				if previous.backup == "" {
@@ -114,6 +123,29 @@ func publishWithFingerprints(outputs []publication) ([]string, map[string][32]by
 		}
 	}
 	return paths, fingerprints, nil
+}
+
+// Do not replace a result that appeared since the preflight check. The
+// temporary file is in the destination directory. On filesystems without
+// hard links (e.g. exFAT), exclusive creation provides the same protection.
+func installNewResult(source, target string) error {
+	if err := os.Link(source, target); err == nil || errors.Is(err, os.ErrExist) {
+		return err
+	}
+	in, err := os.Open(source)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(out, in)
+	if err = errors.Join(err, out.Close()); err != nil {
+		return errors.Join(err, os.Remove(target))
+	}
+	return nil
 }
 
 func validateOutput(file publication) error {

@@ -250,6 +250,7 @@ type AppBinding = {
   GenerateStarterPar(req: { dir: string; preset: SyntheticPreset }): Promise<Snapshot>;
   PromoteDatToEsr(req: DatToEsrOptions & { dir: string; namPath: string; label: string; task: number; spectrum: number }):
     Promise<{ workspace: Snapshot; filename: string; backup: string; seed: string }>;
+  CheckWorkspaceFiles(dir: string, nam: NamFile): Promise<NonNullable<Snapshot['files']>>;
   ScanFolderForInit(dir: string): Promise<InitScan>;
   CreateNamFromSelection(req: { dir: string; nam: NamFile }): Promise<Snapshot>;
   BuildNamWorkspace(req: BuildNamRequest): Promise<BuildNamWorkspaceResult>;

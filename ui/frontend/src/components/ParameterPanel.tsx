@@ -99,9 +99,9 @@ export function ParameterPanel({
     fallbackInput: t.input,
     fallbackResult: t.finish,
   }), [odfMode, sourceFiles?.odfIn, sourceFiles?.odfOut, sourceFiles?.parIn, sourceFiles?.parOut, odf?.path, par?.path, resultOdf?.path, resultPar?.path, t.input, t.finish]);
-  const useFinalFractions = resultMode || !startFractions.length;
-  const fractions = useFinalFractions ? finishFractions : startFractions;
-  const fractionSource = useFinalFractions ? sourceLabels.result : sourceLabels.input;
+  // The other curve's fractions do not describe the selected parameter file.
+  const fractions = resultMode ? finishFractions : startFractions;
+  const fractionSource = resultMode ? sourceLabels.result : sourceLabels.input;
   const percent = useMemo(() => new Intl.NumberFormat(language, { maximumFractionDigits: 1 }), [language]);
 
   useEffect(() => {

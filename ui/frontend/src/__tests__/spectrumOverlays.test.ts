@@ -6,7 +6,7 @@ import { displayField } from '../eprMath';
 import { uiStrings } from '../i18n/uiStrings';
 import {
   buildSpectrumMarkLine, fieldMarkPrecision, fieldWindowOverlays, findNearestMarkerIndex,
-  resolveCurveFileLabels, resolveFilePairLabels, sampleCurveAtX, spectrumTooltipPosition, stripFileExtension,
+  resolveCurveFileLabels, resolveFilePairLabels, resolveSpectrumSources, sampleCurveAtX, spectrumTooltipPosition, stripFileExtension,
 } from '../spectrum';
 
 describe('fieldWindowOverlays', () => {
@@ -225,5 +225,28 @@ describe('resolveFilePairLabels', () => {
       fallbackInput: 'Входные',
       fallbackResult: 'Финал',
     })).toMatchObject({ input: 'Входные', result: 'Финал' });
+  });
+});
+
+describe('spectrum provenance after PAR reassignment', () => {
+  const sources = (parameterFile: string | null, parIn = 'res.par', parOut = 'replay.par') =>
+    resolveSpectrumSources({
+      dir: 'C:/run', parIn, parOut,
+      start: { path: 'C:/run/res_start.dat', metadata: { parameter_file: parameterFile } },
+      finish: { path: 'C:/run/res.dat', metadata: { parameter_file: 'start.par' } },
+    });
+
+  it('keeps the original start and DAT names while the new input has not been recalculated', () => {
+    expect(sources('replay.par')).toMatchObject({
+      startFile: 'replay.par', finishFile: 'res.dat', differentStart: true, differentResult: true,
+    });
+  });
+  it('tracks a fresh calculation without assigning its old result to the second PAR', () => {
+    expect(sources('RES.par', 'C:\\run\\res.par')).toMatchObject({ differentStart: false, differentResult: true });
+    expect(sources('start.par', './start.par', 'res.par')).toMatchObject({ differentStart: false, differentResult: false });
+    expect(sources('A/start.par', 'B/start.par', 'res.par').differentStart).toBe(true);
+  });
+  it('avoids attributing a headerless DAT to the selected PAR', () => {
+    expect(sources(null).startFile).toBe('res_start.dat');
   });
 });

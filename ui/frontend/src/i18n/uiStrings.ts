@@ -2,6 +2,8 @@ import type { Language } from '../api';
 
 const en = {
   observation: 'Observation',
+  previousStart: 'Start uses a different PAR. Recalculate to update it.',
+  unknownStart: 'Start PAR unknown. Recalculate to update it.',
   iteration: 'Iteration',
   fitConvergence: 'Fit convergence',
   closeConvergence: 'Hide convergence plot',
@@ -53,6 +55,8 @@ const en = {
 
 const ru = {
   observation: 'Наблюдение',
+  previousStart: 'Старт рассчитан по другому PAR. Для обновления нажмите «Рассчитать».',
+  unknownStart: 'PAR старта неизвестен. Для обновления нажмите «Рассчитать».',
   iteration: 'Итерация',
   fitConvergence: 'Сходимость подгонки',
   closeConvergence: 'Скрыть график сходимости',

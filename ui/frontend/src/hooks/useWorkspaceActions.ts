@@ -275,8 +275,8 @@ export function useWorkspaceActions({
     clearError();
     if (kind === 'openWorkspace') {
       setTab('workspace');
-    } else if (kind === 'fillOutputs') {
-      change((s) => { if (s.nam) fillMissingOutputPaths(s.nam, s.dir); }, { manualSave: true, label: t.fillOutputs });
+    } else if (kind === 'fillOutputs' && !useEditor.getState().draft?.activeManaged) {
+      change((s) => { if (s.nam && !s.activeManaged) fillMissingOutputPaths(s.nam, s.dir); }, { manualSave: true, label: t.fillOutputs });
       setTab('workspace');
     } else if (kind === 'reloadWorkspace' && saved?.dir) {
       void open(saved.dir, saved.nam?.path ?? '');
@@ -364,7 +364,12 @@ export function useWorkspaceActions({
     });
     if (!confirmed) return false;
     await persist();
-    return useEditor.getState().draft === useEditor.getState().saved;
+    const after = useEditor.getState();
+    // Saving can switch into a new modeling, whose shared NAM may still
+    // point to a different ESR. Reopen preparation in that context explicitly.
+    return !!after.saved && after.draft === after.saved &&
+      after.saved.dir === cur.draft?.dir && after.saved.nam?.path === cur.draft.nam?.path &&
+      after.saved.activeModelId === cur.draft.activeModelId;
   }
 
   async function beforeBuilder(): Promise<boolean> {

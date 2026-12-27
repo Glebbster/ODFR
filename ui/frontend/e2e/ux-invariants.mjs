@@ -3464,3 +3464,237 @@ test('Invariant 34 (synthesis): primary parameters precede basis and calculation
   assert.deepEqual(errors, []);
   done();
 });
+
+test('Invariant 35 (saved results): Manual NAM file reselection rescans disk status before Save, and Calc with Kcontrol=2 preserves existing res.dat', { timeout: 240_000 }, async (t) => {
+  const { page, errors, openFolder, waitFinished, done } = await setupBrowser(t);
+  const workDir = await fs.mkdtemp(path.join(artifacts, 'inv-rescan-calc-k2-'));
+  await prepareFastFitPy40(workDir);
+
+  // Create a distinct Kcontrol=2 input PAR ("replay.par", shifted by +2.5 G so its curve differs from res.dat)
+  // plus existing reference res.par and res.dat, while initial namODFR.nam points to res.par -> replay.par -> replay.dat.
+  const origStart = await fs.readFile(path.join(workDir, 'start.par'), 'utf8');
+  const k2Lines = origStart.split(/\r?\n/);
+  k2Lines[0] = k2Lines[0].replace(/^\s*\d+/, ' 2');
+  let shiftedOnce = false;
+  for (let i = 0; i < k2Lines.length; i++) {
+    if (!shiftedOnce && /Shift,\s*phase,\s*content/i.test(k2Lines[i])) {
+      shiftedOnce = true;
+      k2Lines[i] = k2Lines[i].replace(/^(\s*)([+-]?\d+(?:\.\d+)?)/, (_, sp, v) => `${sp}${(Number(v) + 2.5).toFixed(6)}`);
+    }
+  }
+  assert.ok(shiftedOnce, 'py40 must have an editable Shift row');
+  await fs.writeFile(path.join(workDir, 'replay.par'), k2Lines.join('\n'), 'utf8');
+  await fs.writeFile(path.join(workDir, 'res.par'), origStart, 'utf8');
+  const existingDat = await fs.readFile(path.join(workDir, 'res.dat'), 'utf8');
+  const resDatHashBefore = crypto.createHash('sha256').update(existingDat).digest('hex');
+  const resParHashBefore = crypto.createHash('sha256').update(origStart).digest('hex');
+  await fs.writeFile(path.join(workDir, 'replay.dat'), existingDat, 'utf8');
+
+  const initialNam = '1\nODF.par,ODFres.par, 1\nres.par,replay.par,hgo-040.esr,replay.dat, 0\nend\n';
+  await fs.writeFile(path.join(workDir, 'namODFR.nam'), initialNam, 'utf8');
+
+  // Step 1: Open workspace tab (stay on Workspace tab, do NOT go to Modeling yet)
+  await openFolder(workDir, false);
+  await page.locator('.workspace-table').waitFor();
+
+  // Step 2: Manually reselect existing files in the folder WITHOUT clicking "Сохранить" yet
+  const fillRow = async (roleLabel, value) => {
+    const row = page.locator('.workspace-table tr').filter({ has: page.locator('th', { hasText: roleLabel }) }).first();
+    const input = row.locator('input.inline-path');
+    await input.fill(value);
+    return row;
+  };
+  const parInRow = await fillRow('Исходный PAR', 'replay.par');
+  const parOutRow = await fillRow('Результат PAR', 'res.par');
+  const specOutRow = await fillRow('Результат DAT', 'res.dat');
+  await page.waitForFunction(() => !document.querySelector('.workspace-table [data-status="checking"]'));
+  assert.equal(await fs.readFile(path.join(workDir, 'namODFR.nam'), 'utf8'), initialNam);
+  assert.ok(await page.getByTestId('save-btn').isEnabled(), 'Disk checks must keep the draft dirty');
+
+  // Every reselected file already exists on disk — must immediately show "found" ("Найден"), not "missing"/"pending"!
+  assert.equal(await parInRow.locator('.file-status').getAttribute('data-status'), 'found',
+    'Manual reselection of existing replay.par must show status=found before Save');
+  assert.equal(await parOutRow.locator('.file-status').getAttribute('data-status'), 'found',
+    'Manual reselection of existing res.par must show status=found before Save');
+  assert.equal(await specOutRow.locator('.file-status').getAttribute('data-status'), 'found',
+    'Manual reselection of existing res.dat must show status=found before Save');
+
+  // Step 3: Save NAM and switch to Modeling
+  await page.screenshot({ path: path.join(artifacts, '35-before-save.png') });
+  await page.getByTestId('save-btn').click();
+  await confirmModifyCurrent(page);
+  await page.waitForFunction(() => !document.querySelector('[data-testid="save-btn"] .activity-dot'));
+  const savedNam = await fs.readFile(path.join(workDir, 'namODFR.nam'), 'utf8');
+  assert.match(savedNam.replaceAll("'", ''), /replay\.par,\s*res\.par,\s*hgo-040\.esr,\s*res\.dat/);
+  assert.equal(await fs.readFile(path.join(workDir, 'replay.par'), 'utf8'), k2Lines.join('\n'));
+  await page.getByRole('button', { name: 'К моделированию', exact: true }).click();
+  await page.locator('.spectrum-panel').waitFor();
+
+  await page.waitForFunction(() => document.querySelector('.metric-strip strong')?.textContent?.match(/[0-9]/));
+  const metricsBefore = await readMetricStrip(page);
+  const lossBefore = parseDisplayNumber(metricsBefore['Loss']);
+  assert.ok(Number.isFinite(lossBefore), `Expected finite Loss from existing res.dat before Calc, got ${JSON.stringify(metricsBefore)}`);
+
+  // Step 4: Click "Рассчитать" with Kcontrol=2 in replay.par
+  await page.getByRole('button', { name: 'Рассчитать', exact: true }).click();
+  const guardDialog = page.getByTestId('modeling-target-dialog');
+  if (await guardDialog.isVisible({ timeout: 1_500 }).catch(() => false)) {
+    await page.getByTestId('modeling-modify-current').click();
+  }
+  await waitFinished(1);
+
+  // Existing res.dat and res.par must NOT be overwritten by single-point "Рассчитать"
+  const resDatHashAfter = crypto.createHash('sha256').update(await fs.readFile(path.join(workDir, 'res.dat'), 'utf8')).digest('hex');
+  const resParHashAfter = crypto.createHash('sha256').update(await fs.readFile(path.join(workDir, 'res.par'), 'utf8')).digest('hex');
+  assert.equal(resDatHashAfter, resDatHashBefore,
+    'Calc ("Рассчитать") with Kcontrol=2 must NOT overwrite existing res.dat');
+  assert.equal(resParHashAfter, resParHashBefore,
+    'Calc ("Рассчитать") with Kcontrol=2 must NOT overwrite existing res.par');
+
+  // Start spectrum ("replay") must exist and differ from preserved "res" (not two identical curves with ΔLoss=0)
+  const startDatFile = await resolveStartDatPath(workDir, 'res.dat', '');
+  const startMetrics = await parseRawDatMetrics(startDatFile);
+  const finishMetrics = await parseRawDatMetrics(path.join(workDir, 'res.dat'));
+  assert.notEqual(
+    startMetrics.sseUnw.toFixed(4),
+    finishMetrics.sseUnw.toFixed(4),
+    `Calc must leave start (replay=${startMetrics.sseUnw}) distinct from preserved finish (res=${finishMetrics.sseUnw})`,
+  );
+
+  // The solver can finish before the refreshed start spectrum reaches the chart.
+  await page.locator('.metric-strip > div').filter({ hasText: 'ΔLoss weighted' })
+    .locator('strong').filter({ hasText: /\d/ }).waitFor();
+  const strip = await readMetricStrip(page);
+  assertCloseRel(lossBefore, finishMetrics.sseUnw, 1e-3, 'Saved Loss before Calc');
+  assertCloseRel(parseDisplayNumber(strip['Loss']), finishMetrics.sseUnw, 1e-3, 'Saved Loss after Calc');
+  await page.screenshot({ path: path.join(artifacts, '35-after-calc.png') });
+  assertCloseRel(parseDisplayNumber(strip['ΔLoss weighted']), finishMetrics.sseW - startMetrics.sseW, 1e-3, 'ΔLoss weighted');
+  const chart = await inspectRenderedChart(page);
+  for (const id of ['0.start', '0.finish']) {
+    assert.ok(chart.series.some((s) => s.id === id && s.points > 0), JSON.stringify(chart.series));
+  }
+
+  // Invert PAR roles but keep the DAT. Names follow the displayed samples,
+  // while the editor must follow the newly assigned parameter files.
+  const snapshot = await fs.readFile(startDatFile);
+  await page.locator('.nav-tabs').getByRole('button', { name: 'Рабочая папка', exact: true }).click();
+  await fillRow('Исходный PAR', 'res.par');
+  await fillRow('Результат PAR', 'replay.par');
+  // Modification of this workspace was already confirmed on the first save.
+  await page.getByTestId('save-btn').click();
+  await page.waitForFunction(() => !document.querySelector('[data-testid="save-btn"] .activity-dot'));
+  const reassigned = await fs.readFile(path.join(workDir, 'namODFR.nam'), 'utf8');
+  assert.match(reassigned.replaceAll("'", ''), /res\.par,\s*replay\.par,\s*hgo-040\.esr,\s*res\.dat/);
+  await page.getByRole('button', { name: 'К моделированию', exact: true }).click();
+  const previous = page.getByTestId('previous-start');
+  await previous.waitFor();
+  assert.equal(await page.getByTestId('par-source-input').textContent(), 'res');
+  assert.equal(await page.getByTestId('par-source-result').textContent(), 'replay');
+  const fractions = page.locator('.parameter-panel .spin-fraction');
+  assert.equal(await fractions.count(), 0, 'Previous start fractions cannot describe the new input PAR');
+  await page.getByTestId('par-source-result').click();
+  assert.equal(await fractions.count(), 0, 'The output PAR does not correspond to this DAT');
+  await page.getByTestId('par-source-input').click();
+  const toggle = id => page.locator('.spectrum-panel [data-curve-id="' + id + '"] input');
+  const group = id => page.locator('.spectrum-panel [data-component-group="' + id + '"] strong');
+  if (!await toggle('finish:1').isVisible()) await page.getByRole('button', { name: 'Компоненты сайтов', exact: true }).click();
+  assert.equal(await group('start').innerText(), 'replay');
+  assert.equal(await group('finish').innerText(), 'res');
+  await toggle('finish').uncheck();
+  await toggle('start').check();
+  await toggle('finish:1').check();
+  const swapped = (await inspectRenderedChart(page)).series;
+  assert.equal(swapped.find(s => s.id === '0.start')?.name, 'replay');
+  assert.equal(swapped.find(s => s.id === '0.finish:1')?.name, 'res · 2');
+  assert.ok(!swapped.some(s => s.id === '0.finish'));
+  assert.deepEqual(await fs.readFile(startDatFile), snapshot);
+  await page.screenshot({ path: path.join(artifacts, '35-swapped.png') });
+  await page.getByTestId('calc-btn').click();
+  await waitFinished(2);
+  await previous.waitFor({ state: 'detached' });
+  assert.equal(await fractions.count(), 4);
+  assert.notEqual(await group('start').innerText(), await group('finish').innerText());
+  assert.equal(await fs.readFile(path.join(workDir, 'res.dat'), 'utf8'), existingDat);
+  assert.equal(await fs.readFile(path.join(workDir, 'res.par'), 'utf8'), origStart);
+  assert.equal(await fs.readFile(path.join(workDir, 'replay.par'), 'utf8'), k2Lines.join('\n'));
+  assert.notDeepEqual(await fs.readFile(startDatFile), snapshot);
+  await page.screenshot({ path: path.join(artifacts, '35-swapped-calc.png') });
+  assert.deepEqual(errors, []);
+  done();
+});
+
+test('Invariant 36 (file status): draft paths, ESR picker, missing outputs, undo and stale disk checks', async (t) => {
+  const { page, errors, openFolder, done } = await setupBrowser(t);
+  const workDir = await fs.mkdtemp(path.join(artifacts, 'inv-draft-paths-'));
+  await prepareFastFitPy40(workDir);
+  const nam = path.join(workDir, 'namODFR.nam');
+  const before = await fs.readFile(nam);
+  const parentFile = workDir + '-outside.esr';
+  await fs.copyFile(path.join(workDir, 'hgo-040.esr'), parentFile);
+  await openFolder(workDir, false);
+
+  const row = (label) => page.locator('.workspace-table tr').filter({ has: page.locator('th', { hasText: label }) });
+  const setPath = async (label, name) => row(label).locator('input.inline-path').fill(name);
+  const expectStatus = (label, status) => row(label).locator('.file-status[data-status="' + status + '"]').waitFor();
+  const esr = 'Спектр ESR';
+  const prep = page.getByTestId('workspace-prep-esr-0-0');
+  await setPath('Исходный PAR', 'missing.par');
+  await setPath('Результат PAR', 'future.par');
+  await setPath('Результат DAT', 'future.dat');
+  await setPath(esr, 'missing.esr');
+  await expectStatus('Исходный PAR', 'missing');
+  await expectStatus('Результат PAR', 'pending');
+  await expectStatus('Результат DAT', 'pending');
+  await expectStatus(esr, 'missing');
+  assert.equal(await prep.count(), 0);
+
+  // The chosen name has not changed but a file has just appeared.
+  const newlyCreated = path.join(workDir, 'future.dat');
+  await fs.copyFile(path.join(workDir, 'res.dat'), newlyCreated);
+  await page.evaluate((file) => { window.go.main.App.PickFile = async () => file; }, newlyCreated);
+  await row('Результат DAT').locator('button.icon-btn').click();
+  await expectStatus('Результат DAT', 'found');
+  assert.deepEqual(await fs.readFile(nam), before);
+
+  // Substitute only the OS file dialog. Disk checks, edits and Undo run in the real app.
+  await page.evaluate((file) => { window.go.main.App.PickFile = async () => file; }, parentFile);
+  await row(esr).locator('button.icon-btn').click();
+  await expectStatus(esr, 'found');
+  await prep.waitFor();
+  const relative = '../' + path.basename(parentFile);
+  await setPath(esr, process.platform === 'win32' ? relative.replaceAll('/', '\\').toUpperCase() : relative);
+  await expectStatus(esr, 'found');
+  await prep.waitFor();
+  await setPath('Исходный ODF', 'ODFres.par');
+  await setPath('Результат ODF', 'ODF.par');
+  await expectStatus('Исходный ODF', 'found');
+  await expectStatus('Результат ODF', 'found');
+
+  // A slow result for the previous name must not hide a new file.
+  await page.evaluate(() => {
+    const api = window.go.main.App;
+    const check = api.CheckWorkspaceFiles;
+    api.CheckWorkspaceFiles = async (dir, draft) => {
+      const result = await check(dir, draft);
+      if (!window.releaseCheck && draft.tasks[0].spectra[0].specOut === 'late.dat') {
+        await new Promise((resolve) => { window.releaseCheck = resolve; });
+      }
+      return result;
+    };
+  });
+  await setPath('Результат DAT', 'late.dat');
+  await page.waitForFunction(() => !!window.releaseCheck);
+  await fs.copyFile(path.join(workDir, 'res.dat'), path.join(workDir, 'fresh.dat'));
+  await setPath('Результат DAT', 'fresh.dat');
+  await expectStatus('Результат DAT', 'found');
+  await page.evaluate(() => window.releaseCheck());
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await row('Результат DAT').locator('.file-status').getAttribute('data-status'), 'found');
+  await page.locator('.workspace-title').click();
+  await page.keyboard.press('Control+z');
+  await expectStatus('Результат DAT', 'pending');
+  assert.ok(await page.getByTestId('save-btn').isEnabled());
+  assert.deepEqual(await fs.readFile(nam), before);
+  assert.deepEqual(errors, []);
+  done();
+});
