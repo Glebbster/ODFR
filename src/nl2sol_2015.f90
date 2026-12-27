@@ -1443,7 +1443,7 @@ end
 !
 !  ARRAY ARGUMENTS
       DOUBLE PRECISION &
-        D(P),DIG(P),DIHDI(1),L(1),STEP(P),V(21),W(1)
+        D(P),DIG(P),DIHDI(P*(P+1)/2),L(P*(P+1)/2),STEP(P),V(21),W(4*P+7)
 !
 !  LOCAL SCALARS
       DOUBLE PRECISION &
@@ -1472,9 +1472,8 @@ end
 !  ***  PARAMETER DECLARATIONS  ***
 !
 !     INTEGER KA, P
-!     DOUBLE PRECISION D(P), DIG(P), DIHDI(1), L(1), V(21), STEP(P),
-!    1                 W(1)
-!     DIMENSION DIHDI(P*(P+1)/2), L(P*(P+1)/2), W(4*P+7)
+!     NL2ITR passes two packed triangles and reserves 4*P+7 entries
+!     between IV(W) and IV(LMAT).
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
@@ -1510,7 +1509,7 @@ end
 !     P (IN)  = NUMBER OF PARAMETERS -- THE HESSIAN IS A  P X P  MATRIX.
 !  STEP (I/O) = THE STEP COMPUTED.
 !     V (I/O) CONTAINS VARIOUS CONSTANTS AND VARIABLES DESCRIBED BELOW.
-!     W (I/O) = WORKSPACE OF LENGTH 4*P + 6.
+!     W (I/O) = WORKSPACE OF LENGTH 4*P + 7.
 !
 !  ***  ENTRIES IN V  ***
 !

@@ -340,7 +340,9 @@ c          --------------------------------------
 c            fill ODF array:
              if (ODFtype(isp).ge.2) then
                 call ODFLInit(isi,jODF,A_jmn)
-                 if (keyODF(isi).le.1) call ODFint(knet,anegODF(isi))
+c  A disabled site has no ODF to normalize. NLSINIT sets its penalty to zero.
+                 if (keyODF(isi).ge.0.and.keyODF(isi).le.1)
+     #              call ODFint(knet,anegODF(isi))
                  if (PenFLG.GT.0) shtraf(isp)=
      #                      shtraf(isp)+anegODF(isi)*PenLev 
              endif  
@@ -533,7 +535,9 @@ c             ----------------------------------------
 c                fill ODF array:          
                  if (ODFtype(isp).ge.2) then
                     call ODFLInit(isi,jODF,A_jmn)
-                    if (keyODF(isi).le.1) call ODFint(knet,anegODF(isi))
+c  A disabled site has no ODF to normalize. NLSINIT sets its penalty to zero.
+                    if (keyODF(isi).ge.0.and.keyODF(isi).le.1)
+     #                 call ODFint(knet,anegODF(isi))
                     if (PenFLG.GT.0) shtraftmp= 
      #                         shtraftmp + anegODF(isi)*PenLev 
                  endif  

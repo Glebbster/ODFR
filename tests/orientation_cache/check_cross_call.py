@@ -122,6 +122,10 @@ def read_outputs(root):
     names += ["temp 1.dat", "temp 1.par", "tempODF.par", "G1tempODF.par"]
     outputs = {name: (root / name).read_bytes() for name in names}
     assert all(outputs.values()), names
+    # The solver changes twice in this batch. The last temporary DAT is NL2SNO.
+    for name in ("r1.dat", "r3.dat", "temp 1.dat"):
+        assert outputs[name].splitlines()[1].startswith(b"NL2SNO mode"), name
+    assert outputs["r2.dat"].splitlines()[1].startswith(b"MINPACK returned:")
     fits = sorted((root / "optimization_steps").glob("fit_*"))
     assert len(fits) == 2, fits
     for fit in fits:

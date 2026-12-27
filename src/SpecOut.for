@@ -23,6 +23,8 @@ c
 	 common/iexp/NptsExp(MXSPC)
  	 common/exp/FieldExp(MXINP,MXSPC),SpecExp(MXINP,MXSPC)
        integer jspec,isite,js,info
+      logical minpack_fit
+      common /fit_method/ minpack_fit
 c
        double precision Field(MXSPT,MXSPC)
        common /Field/ Field
@@ -41,7 +43,14 @@ c
      #    ParEPR(:max(15,len_trim(ParEPR))),
      #    NamParODF(:max(15,len_trim(NamParODF)))
  115      Format(1x,A15,3(', ',A))
-              write(1,117) minerr(info)
+c  Use the method chosen at dispatch. The live stop flag can change.
+      if (nprm.eq.0) then
+         write(1,'(A)') 'Forward calculation (no fit)'
+      else if (minpack_fit) then
+         write(1,117) minerr(info)
+      else
+         write(1,'(A)') 'NL2SNO mode (see history for solver status)'
+      end if
  117	 format('MINPACK returned: ', a32)
       WRITE(1,116) lossSseW,lossSseUn,lossRedW,lossRedUn
  116      Format('C',1x,'SSE_W=',G15.8,1x,'SSE_UNW=',G15.8,1x,

@@ -96,6 +96,23 @@ def check_batch(root, inputs, command):
     compare_jobs(root, inputs, command, jobs, loose_cg_jobs=(2,))
 
 
+def check_zero_content(root, inputs, command):
+    # For one spectrum site 2 has its own amplitude, even if site 1 is absent.
+    case = prepare(root / "zero-content", inputs, [[0]], orientations=3)
+    par = case / "p1-0.par"
+    lines = par.read_text(encoding="ascii").splitlines()
+    lines[16] = "0 0  0 0  0 0"
+    par.write_text("\n".join(lines) + "\n", encoding="ascii")
+    run(case, command)
+    output = case / "o1-0.dat"
+    rows = spectrum(output)
+    if not any(site2 != 0 for _, _, _, site2 in rows):
+        raise AssertionError("Expected a nonzero second site")
+    if any(site1 != 0 or total != site2 for _, total, site1, site2 in rows):
+        raise AssertionError("A zero first amplitude changed the second site")
+    assert output.read_text(encoding="ascii").splitlines()[1] == "Forward calculation (no fit)"
+
+
 def check_empty_cg(root, inputs, command):
     case = prepare(root / "empty-cg", inputs, [[0]], orientations=2)
     par = case / "p1-0.par"
@@ -230,6 +247,7 @@ def main():
     checks = {
         "batch": check_batch,
         "empty_cg": check_empty_cg,
+        "zero_content": check_zero_content,
         "output_paths": check_output_paths,
         "long_paths": check_long_paths,
         "series": check_series,

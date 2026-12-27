@@ -41,7 +41,7 @@ c
      #           MXPT=MXSPT*MXSPC,
      #           MXVAR=120,
      #           MXINP=4096,
-     #           MXSITE=3,
+     #           MXSITE=4,
      #           MXJCOL=MXVAR+MXSITE,
      #           MAXIT=1000,
      #           MAXEV=1000000,
