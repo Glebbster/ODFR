@@ -8,9 +8,9 @@ Makefile text eol=lf
 *.md text eol=lf
 *.nam text eol=lf
 
-examples/ODFR_Tests/** -text
 *.pdf binary
 *.in text eol=lf
 
-# Preserve the exact bytes of the public manual calculation decks.
-tests/manual-experiments/*/** -text
+# Keep spectral inputs and results byte-for-byte, including NAM line endings.
+examples/Studies/*/*/** -text
+examples/Legacy/*/** -text
