@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"odfr-ui/internal/odfr"
@@ -222,4 +223,34 @@ func copiedPy40(t *testing.T) (string, *odfr.NamFile) {
 		t.Fatal(err)
 	}
 	return dir, nam
+}
+
+func TestRunSummaryRequiresMatchingHistoryForNL2Status(t *testing.T) {
+	t.Setenv("ODFR_UI_CACHE", t.TempDir())
+	dir := t.TempDir()
+	nam := &odfr.NamFile{Path: "namODFR.nam", Tasks: []odfr.NamTask{
+		{OdfIn: "ODF.par", OdfOut: "done.odf", Spectra: []odfr.NamSpectrum{
+			{ParIn: "start.par", ParOut: "end.par", SpecIn: "s1.esr", SpecOut: "test.dat"},
+		}},
+	}}
+	const header = "ODFR5, s1.esr, start.par, ODF.par\n"
+	const loss = "\nC SSE_W= 1.0 SSE_UNW= 2.0\n   Hexp , Sexp , Hmod , Smod\n"
+	const journal = " ODFR5 version 5.2.0\n Simulation   1:\n ODF.par done.odf\n files : start.par end.par s1.esr test.dat\n False convergence.\n Final loss reporting:\n SSE_W= 1.0 SSE_UNW= 2.0\n N_TOTAL= 1024 NPRM= 2 DOF= 1022\n CPU time: 0.1\n"
+	const nl2 = "NL2SNO mode (see history for solver status)"
+	for _, tc := range []struct{ line, history, mode, status string }{
+		{"Forward calculation (no fit)", journal, "forward", ""},
+		{"MINPACK returned: X vector convergence", journal, "minpack", "X vector convergence"},
+		{"MINPACK returned: Does not complete", journal, "", ""},
+		{nl2, "", "nl2sno", ""},
+		{nl2, strings.Replace(journal, "test.dat", "other.dat", 1), "nl2sno", ""},
+		{nl2, strings.Replace(journal, "SSE_UNW= 2", "SSE_UNW= 3", 1), "nl2sno", ""},
+		{nl2, journal, "nl2sno", "False convergence."},
+	} {
+		makeFile(t, dir, "test.dat", header+tc.line+loss)
+		makeFile(t, dir, "history", tc.history)
+		list, err := ListRuns(dir, nam, 0)
+		if err != nil || len(list) != 1 || list[0].SolverMode != tc.mode || list[0].SolverStatus != tc.status {
+			t.Fatalf("want %q %q, got %+v, %v", tc.mode, tc.status, list, err)
+		}
+	}
 }
