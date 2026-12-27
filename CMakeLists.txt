@@ -23,7 +23,7 @@ if(NOT ODFR4_BUILD_SERIAL AND NOT ODFR4_BUILD_MPI)
   message(FATAL_ERROR "Enable ODFR4_BUILD_SERIAL, ODFR4_BUILD_MPI, or both")
 endif()
 
-set(ODFR4_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
+set(ODFR4_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/solver")
 set(ODFR4_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
 file(MAKE_DIRECTORY "${ODFR4_GENERATED_DIR}")
 configure_file(
@@ -115,10 +115,10 @@ endfunction()
 if(ODFR4_BUILD_SERIAL)
   add_executable(ODFR4_3_serial
     ${ODFR4_SOURCES}
-    "${CMAKE_CURRENT_SOURCE_DIR}/compat/serial/mpi_stubs.f90"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/compat/serial/mpi_stubs.f90"
   )
   target_include_directories(ODFR4_3_serial BEFORE PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/compat/serial"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/compat/serial"
   )
   set_target_properties(ODFR4_3_serial PROPERTIES OUTPUT_NAME ODFR5_serial)
   odfr4_configure_target(ODFR4_3_serial)
@@ -135,14 +135,14 @@ endif()
 include(CTest)
 option(ODFR4_TEST_STABILITY "Enable the ten-job stability scenarios" OFF)
 if(BUILD_TESTING)
-  add_executable(check_realft tests/check_realft.f90 src/REALFT.f src/gconvl.f)
+  add_executable(check_realft tests/check_realft.f90 src/solver/REALFT.f src/solver/gconvl.f)
   odfr4_configure_target(check_realft)
   add_test(NAME check_realft COMMAND check_realft)
 
   add_executable(cscg_completed_steps
     tests/cscg/completed_steps.for
-    src/cscg.f src/cgltrimy.f src/cfs.f src/scmvm.f
-    src/zaxpy.f src/zaypx.f src/zdotu.f
+    src/solver/cscg.f src/solver/cgltrimy.f src/solver/cfs.f src/solver/scmvm.f
+    src/solver/zaxpy.f src/solver/zaypx.f src/solver/zdotu.f
   )
   odfr4_configure_target(cscg_completed_steps)
   add_test(NAME cscg_completed_steps COMMAND cscg_completed_steps)
