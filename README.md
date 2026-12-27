@@ -10,7 +10,7 @@
 
 ODFR simulates and fits EPR spectra of spin probes, from individual measurements to a joint fit of an angular series. It builds on [NLSL](https://doi.org/10.1006/jmra.1996.0113) from the Freed group and [ODFR 4.3](https://sourceforge.net/projects/odfr/) by A. Kh. Vorobiev.
 
-[Download](https://github.com/Glebbster/ODFR/releases) · [Modeling Guide](docs/WORKFLOW.md) · [Original Manual](docs/ODF_manual4_3.pdf) · [Build from Source](docs/BUILD.md)
+[Download](https://github.com/Glebbster/ODFR/releases) · [HGO fitting guide](docs/WORKFLOW.md) · [Original Manual](docs/ODF_manual4_3.pdf) · [Build from Source](docs/BUILD.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/odfr-en-dark.png">
@@ -21,7 +21,7 @@ ODFR simulates and fits EPR spectra of spin probes, from individual measurements
 
 Extract `ODFR-5.2.0-windows-x64.zip` and run `bin/ODFR.exe`. [Build from source](docs/BUILD.md) if the ZIP is unavailable. The first launch uses English and the light theme. In **Workspace → Choose folder**, open a writable folder for your data.
 
-**The ODFR interface works directly on your workspace files.** **Save** writes changes to disk. To try a different model without overwriting the starting parameters, choose **Modeling → New**, give it a name and click **Create**. Its parameters and results go in `runs/<name>/`. The job file, spectrum and weights remain shared.
+ODFR works directly on the files in your working folder. **Save** writes changes to disk. Choose **Modeling → New** for a separate set of parameters and results in `runs/<name>/`. The job file, spectrum and weights remain shared.
 
 | To start with… | What to do |
 | --- | --- |
@@ -29,7 +29,7 @@ Extract `ODFR-5.2.0-windows-x64.zip` and run `bin/ODFR.exe`. [Build from source]
 | A model without data | Open an empty folder. Under **Starter model project**, choose a model, enter the center field and click **Create starter project**. ODFR calculates the first spectrum. |
 | A numerical experiment | Open an empty folder. Choose **Numerical experiment → Calculate**. Adjust **Noise and baseline**, then choose **Save as ESR** to use the result for fitting. |
 
-Already have a `.nam` job? Open its folder, select the job and choose **Open modeling**. [What each file does](docs/WORKFLOW.md)
+Already have a `.nam` job? Open its folder, select the job and choose **Open modeling**. [HGO example files](examples/Studies/HGO-Powder/)
 
 ## Publications
 

@@ -1,63 +1,63 @@
-# Modeling guide
+# Fitting the EPR spectrum of HGO powder
 
-[Русский](WORKFLOW_RU.md) · [ODFR](../README.md)
+[Русский](WORKFLOW_RU.md) · [ODFR](../README.md) · [Example files](../examples/Studies/HGO-Powder/)
 
-## Choose a starting point
+Use one measured spectrum and a three-site model to calculate a starting curve, fit it to the data and inspect each site's contribution.
 
-- **One measured spectrum.** Open a folder containing one `.esr`, or use **Import spectrum** to convert BES3T, CSV or TXT. Choose **1 task (1 spectrum)**. In **Builder**, use **Starter .par** or supply your own PAR. Check the file preview and select **Create workspace → Open modeling**.
-- **No measurements.** In an empty folder, **Create starter project** generates a field grid with a zero signal, writes the inputs and calculates the model. To generate synthetic data for fitting, use [Numerical experiment](#numerical-experiment) instead.
-- **An existing job.** Open the folder containing the `.nam` and select it under **Job file**. **Missing** on an input requires attention. **Output pending** is normal before the first run.
+## 1. Open the example
 
-## How the files fit together
+In **Workspace**, click **Choose folder** and open `examples/Studies/HGO-Powder`. ODFR reads `namODFR.nam`. Check that `HGO.esr`, `start.par` and `ODF.par` are marked **Found**. The result files show **Output pending** until the first run.
 
-ODFR is a graphical interface to the files in the working folder. The selected `.nam` connects them. The names below are examples. Relative paths start at the working folder.
+![ODFR has found the HGO inputs and is waiting for the first run](images/guide-en-1.png)
 
-| File | How ODFR uses it |
+## 2. Calculate the starting spectrum
+
+Click **Open modeling**. The measured **HGO** spectrum appears on the left and the parameters from `start.par` on the right.\*
+
+\* **Save** changes the parameter files on disk. To keep the originals, click **New**, enter `hgo-1` and click **Create** to work in `runs/hgo-1/`.
+
+Click **Calculate**. Select **HGO** and **start** below the plot. Look at the central line. The orange starting curve lies slightly to the right of the black experimental curve.
+
+![Starting curve overlaid on the measured HGO spectrum](images/guide-en-2.png)
+
+## 3. Fit the spectrum
+
+Click **Fit**. The example already has four variables selected — one shift and a Gaussian width for each of the three sites. If ODFR asks where to save the fit, choose **Create new**, enter `hgo-1` and click **Create & continue**.
+
+Select **fit** below the plot. Zoom in on the central line with the mouse wheel. The red fitted curve now closely follows the experiment. In this run **Loss** fell from **16.5** to **0.21945**. The solver's stopping reason appears above the plot.
+
+![Measured HGO spectrum, starting curve and fitted curve](images/guide-en-3.png)
+
+The **start** and **fit** buttons on the right switch between parameter sets. The checkboxes below the plot control which curves you see.
+
+## 4. Inspect the site contributions
+
+Clear **start**. Open **Site components** and select **1**, **2** and **3** in the **fit** row. Toggle the dotted curves one at a time to see what each site contributes. Click **Residual** to plot the difference between the experiment and the model below the spectrum.
+
+![Three site contributions and the residual below the HGO spectrum](images/guide-en-4.png)
+
+To reopen the saved model, open the same working folder and choose **Modeling → Runs → hgo-1**.
+
+<details>
+<summary>Files ODFR reads and writes</summary>
+
+| File | Purpose |
 | --- | --- |
-| `namODFR.nam` | Lists jobs. Each job specifies the ODF files and one row per spectrum with the input PAR, output PAR, ESR, output DAT and ODF type. To change a link, edit the job in **Workspace**. |
-| `spectrum.esr` | Supplies the experimental curve. After `Spectr:`, each row gives field and intensity. **Prepare** can write a new ESR. Keep the original to compare preprocessing choices. |
-| `start.par` | Supplies the starting model and variation flags for one spectrum. In a series, the first PAR controls the fit mode and provides values inherited by other spectra. Editing the input does not recalculate a saved curve. |
-| `ODF.par` | Defines the orientational distribution for the job. The builder can generate a minimal file even for an isotropic model. The ODF type is selected in the NAM. |
-| `weight` or `weight.dat` | Supplies point weights when `IWflag` is 4 or 5. ODFR looks for `weight` first. **Save weight** writes this shared file separately. |
-| `res_start.dat` | The calculated starting curve for a job whose DAT output is `res.dat`. **Calculate** refreshes it without replacing the fitted result. |
-| `res.dat`, `res.par`, `ODFres.par` | Fit outputs. The DAT contains the experiment, total model and, for multiple sites, their contributions in PAR order. The two PAR files hold the resulting spectrum and ODF parameters. With `Kcontrol=2`, the first calculation can also create these files if no previous results exist. |
-| `history` | Direct solver and CLI runs write this log. The desktop app runs the solver in a temporary directory and leaves any existing workspace log untouched. For the latest fit, check **Runs** and **Solver log** in the app. A DAT file alone does not establish convergence. |
+| `namODFR.nam` | Connects the spectrum, parameters and output files. Relative paths start at the working folder. |
+| `HGO.esr` | The measured spectrum. Each row after `Spectr:` contains a magnetic field value and an intensity. |
+| `start.par` | Starting parameters for the three sites and their variation flags. After an edit, click **Calculate** to refresh the **start** curve. |
+| `ODF.par` | Parameters of the orientational distribution. The powder example uses the isotropic ODF type specified in the job file. |
+| `fit_start.dat` | The **start** curve. **Calculate** updates it and preserves the previous fit. |
+| `fit.dat` | Experimental data, the total fitted spectrum and the individual site contributions. |
+| `fit.par`, `ODFres.par` | Fitted spectrum parameters and final orientational distribution parameters, respectively. |
+| `odfr-modeling.json` | Connects a model in `runs/` to its original job. Models share the job file, ESR and weights. |
+| `weight` or `weight.dat` | Point weights for `IWflag=4` or `5`. This example needs no weight file. |
+| `history` | Log from a direct solver or CLI run. In the desktop app, check **Runs** and **Solver log**. |
 
-## Keep the original parameters
+</details>
 
-**Save** writes the active inputs to disk. In the base model this can change the original PAR, ODF and job file. **Auto-calculate** saves parameter edits before recalculating. **Fit** can replace previous outputs.
-
-1. Before editing, choose **Modeling → New**, enter `trial-1` and click **Create**. If prompted during a save or fit, choose **Create new → Create & continue**. **Modify current** writes in place.
-2. Check that the toolbar shows `runs/trial-1`. The folder holds its own parameters and results. `odfr-modeling.json` maps them to the shared job. To resume, open the original working folder, choose **Modeling → Runs** and click the model name. Click **×** beside the active name to return to the base model.
-3. The NAM, ESR and weights remain shared. To change those independently, copy the workspace **including any inputs referenced outside it** and check the paths in the copied NAM. **Output name** alone does not isolate input files.
-
-## Calculate, fit and compare
-
-The screenshots use [LC-FL](../examples/Studies/GO-Membranes-Orientational-Order/LC-FL/) to show a series. A single spectrum uses the same controls.
-
-**Open the job.** Check that the input files are found, then choose **Open modeling**.
-
-![Input and output paths in Workspace](images/guide-en-1.png)
-
-**Inspect one spectrum.** The file names above the parameter panel switch between input and result parameters. The checkboxes under the plot independently select curves. If a PAR was reassigned, check the source in the legend before comparing. Select **Weights** to inspect the field intervals.
-
-![One spectrum and its weights](images/guide-en-2.png)
-
-**Calculate** computes all spectra in the job, even when only one is on screen. **Series (14)** switches the plot to the full series without rerunning the solver. **Stack** separates the curves vertically. **Tiles** shows individual plots. In the bundled LC-FL example `Kcontrol=2` means a forward calculation. Unchanged parameters reproduce the stored curves.
-
-![Angular series in Stack view](images/guide-en-3.png)
-
-**Fit** adjusts the variables selected by the flags. Use `Kcontrol=3` (NL2SOL) or `0` (MINPACK) in the first PAR of each job and save. Green flags denote variation, blue denotes constraints or links, and purple applies a rule across the series. Gray denotes fixed values. Click a flag to see the exact meaning of its code.
-
-For a first fit, open a copy of [Legacy/sampl1](../examples/Legacy/sampl1/) and choose **Fit → Create new**. Enter `fit-01` and click **Create & continue**.
-
-![Fitting in a separate folder](images/guide-en-4.png)
-
-**Compare the results.** Toggle the starting and final curves in the legend. **Site components** shows individual contributions. **Residual** shows where the model differs from the experiment. **Export** saves the plot. The numerical results are in `runs/fit-01/`.
-
-![Residual and plot export](images/guide-en-5.png)
-
-## Numerical experiment
+<details>
+<summary>Numerical experiment · How to generate a spectrum without measurements</summary>
 
 Open an empty writable folder and select **Numerical experiment → Calculate**. No measured spectrum or NAM is needed. Open **Noise and baseline** to change the preview. Keep the same seed to reproduce a noise realization with the same settings.
 
@@ -72,4 +72,6 @@ Choose **Save as ESR → Initialize the current folder** or **Create a new subfo
 | `synth_meta.json` | Records the distortion settings and seed for the numerical experiment. |
 | `start.par` | The model used to start fitting. Choose a clean singlet, a copy of the ground truth or a perturbed start. |
 
-[Modeling data](../examples/Studies/GO-Membranes-Orientational-Order/) · [Article](https://doi.org/10.1007/s11224-026-02962-8)
+</details>
+
+[Membrane study data](../examples/Studies/GO-Membranes-Orientational-Order/) · [Article](https://doi.org/10.1007/s11224-026-02962-8)
