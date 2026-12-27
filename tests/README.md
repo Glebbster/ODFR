@@ -5,7 +5,8 @@ Build all configured targets, then run `ctest --test-dir out/windows-mpi --outpu
 The FFT test compares the packed transform with a direct DFT, checks inversion and
 checks Gaussian convolution against a sum of harmonics. The serial and MPI tests
 `axial_sites`, `site_limit` and `user_zero_content` cover per-site symmetry, 1–4 sites,
-invalid counts and parent references, and a zero first amplitude. Cross-call fitting
+shared and local tensor links during fitting, invalid counts and parent references,
+and a zero first amplitude. Cross-call fitting
 also checks the DAT mode for NL2SNO and MINPACK.
 
 The observer test checks recording off by default (unset, empty, invalid and zero settings), explicit opt-in, accepted-state and rollback handling, trajectory preservation and output failure. [Manual-experiment examples](manual-experiments/README.md) are run separately on writable copies.

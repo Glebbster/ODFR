@@ -29,7 +29,6 @@ c
         common /iflvar/iflvar(NFPRM,MXSITE,MXSPC),filenprm(MXSPC)
 c
       	 Logical FileErr,lpr
-      logical axial_agw(MXSITE), axial_d(MXSITE)
 c      	 
          common /control/Kcontrol
 c
@@ -164,7 +163,11 @@ c  loop over sites
            ISTRING=ISTRING+1
      	     READ(1,*,ERR=36,IOSTAT=ICON) iparms(IItypeSite,js,jfile)
 c  lfun allocates storage in site order. A parent must already exist.
-           if (iparms(IItypeSite,js,jfile).ge.js) then
+           if (iparms(IItypeSite,js,jfile).lt.0) then
+              call site_error('Invalid parent site',
+     #             iparms(IItypeSite,js,jfile),'minimum is',0)
+              goto 37
+           else if (iparms(IItypeSite,js,jfile).ge.js) then
               call site_error('Invalid parent site',
      #             iparms(IItypeSite,js,jfile),'maximum is',js-1)
               goto 37
@@ -284,11 +287,6 @@ c
      &     fparms(IDX,js,jfile),iflvar(IDX,js,jfile),
      &     fparms(IDY,js,jfile),iflvar(IDY,js,jfile), 	   
      &     fparms(IDZ,js,jfile),iflvar(IDZ,js,jfile)
-c  Basis selection runs after the entire PAR has been read.
-        axial_agw(js) = axial_xy(js,IAXX,IAYY) .and.
-     #                  axial_xy(js,IGXX,IGYY) .and.
-     #                  axial_xy(js,IWXX,IWYY)
-        axial_d(js) = axial_xy(js,IDX,IDY)
       	       	  
         ISTRING=ISTRING+1
      	  READ(1,*,ERR=36,IOSTAT=ICON) 
@@ -403,9 +401,6 @@ c  the same parameters for all sites:
 c  the case of sites which differs by additional HFI only:
            if (iparms(IItypeSite,js,jfile).gt.0) then
               nInSite=iparms(IItypeSite,js,jfile)          
-c  Inherit the parent's symmetry before clearing the child's flags.
-              axial_agw(js)=axial_agw(nInSite)
-              axial_d(js)=axial_d(nInSite)
               do jpar=1,IIDERV   !1,17
                 iparms(jpar,js,jfile)=iparms(jpar,nInSite,jfile)
               enddo  !jpar
@@ -580,9 +575,6 @@ c----------------------------------------------------------------------
            iparms(Ilband,js,jfile)=2
         end if
 c
-        iparms(Ikband,js,jfile)=iparms(Ikptmx,js,jfile)*2
-        if (.not.axial_d(js))
-     #    iparms(Ikband,js,jfile)=iparms(Ikband,js,jfile)+2
 c----------------------------------------------------------------------
 c  Determine basis set using rules in M,I,I,M & F
 c  (1)   If there is no diffusion or magnetic tilt, only even K values
@@ -595,20 +587,6 @@ c----------------------------------------------------------------------
            iparms(Ikdelta,js,jfile)=1
         end if
 c----------------------------------------------------------------------
-c Use only even L values (ldelta=2) and no K values (kmx=0) in the case
-c   (1) there is no magnetic or diffusion tilt (kdelta.eq.2)
-c   (2) magnetic tensors are axial
-c   (3) potential is axial (no K terms in potential)
-c----------------------------------------------------------------------
-        if (axial_agw(js) .and.
-     #      (iparms(Ikdelta,js,jfile).eq.2).and.  
-     #      (iparms(Ikptmx,js,jfile).eq.0)) then
-           iparms(Ildelta,js,jfile)=2
-           iparms(ILEMX+3,js,jfile)=0
-        else
-           iparms(Ildelta,js,jfile)=1
-        end if 
-c    
          iparms(IIPSI0,js,jfile)=0
          if( ((dabs(fparms(IPSI,1,jfile)).gt.RNDOFF).and.
      #      (dabs(fparms(IPSI,1,jfile)-180.0d0).gt.RNDOFF))
@@ -757,6 +735,13 @@ c  XPACK reads ratio parameters from both this spectrum and spectrum 1.
             endif
          enddo
       enddo
+c  Wait until all PAR files have inherited the original Kmax.
+c  A local fit parameter can break the first spectrum's symmetry.
+      if (jfile.eq.nspc) then
+         do i=1,nspc
+            call select_basis(i)
+         enddo
+      endif
       IF (FileErr) then
 	    goto 37
 	ELSE
@@ -785,28 +770,63 @@ c  The caller continues the batch and writes timing to history.
       close(2)
       end subroutine site_error
 
-c  XPACK links y to x for both shared and spectrum-specific flags.
-c  Equal but independently variable components require the full basis.
-      logical function axial_xy(site,ix,iy)
-      integer, intent(in) :: site,ix,iy
-      integer sx,sy
+      subroutine select_basis(isp)
+      integer, intent(in) :: isp
+      integer site,parent
+      logical axial_agw(MXSITE),axial_d(MXSITE)
+
+      do site=1,nnsite(isp)
+         parent=iparms(IItypeSite,site,isp)
+         if (parent.gt.0) then
+c  Additional HFI sites follow the parent, even with cleared flags.
+            axial_agw(site)=axial_agw(parent)
+            axial_d(site)=axial_d(parent)
+         else
+            axial_agw(site)=axial_xy(isp,site,IAXX,IAYY).and.
+     #                      axial_xy(isp,site,IGXX,IGYY).and.
+     #                      axial_xy(isp,site,IWXX,IWYY)
+            axial_d(site)=axial_xy(isp,site,IDX,IDY)
+         endif
+         iparms(Ikband,site,isp)=2*iparms(Ikptmx,site,isp)
+         if (.not.axial_d(site))
+     #      iparms(Ikband,site,isp)=iparms(Ikband,site,isp)+2
+c  Only even L and K=0 for axial magnetic tensors and potential
+c  without magnetic or diffusion tilt.
+         iparms(Ildelta,site,isp)=1
+         if (axial_agw(site).and.iparms(Ikdelta,site,isp).eq.2
+     #       .and.iparms(Ikptmx,site,isp).eq.0) then
+            iparms(Ildelta,site,isp)=2
+            iparms(ILEMX+3,site,isp)=0
+         endif
+      enddo
+      end subroutine select_basis
+
+      logical function axial_xy(isp,site,ix,iy)
+      integer, intent(in) :: isp,site,ix,iy
+      integer fx,fy
       logical equal_xy
-c  The copy of shared parameters from spectrum 1 happens after basis
-c  selection. Use the same source here, including its variation flags.
-      sx=jfile
-      sy=jfile
-      if (iflvar(ix,site,jfile).lt.10) sx=1
-      if (iflvar(iy,site,jfile).lt.10) sy=1
-      equal_xy=fparms(ix,site,sx).eq.fparms(iy,site,sy)
-      select case (iflvar(iy,site,sy))
-      case (4,5,14,15)
+      equal_xy=fparms(ix,site,isp).eq.fparms(iy,site,isp)
 c  Direct calculation bypasses XPACK's parameter links.
-         axial_xy = (Kcontrol.ne.2.or.equal_xy).and.
-     #              (sy.eq.jfile.or.sx.eq.sy)
+      if (Kcontrol.eq.2) then
+         axial_xy=equal_xy
+         return
+      endif
+c  XPACK sets shared X before computing Y, but copies shared values
+c  and sets local variables afterwards. Only reduce the basis when
+c  the link holds throughout the fit. Flag 6 creates local X's.
+      fx=iflvar(ix,site,1)
+      fy=iflvar(iy,site,1)
+      axial_xy=.false.
+      if (isp.gt.1.and.(iflvar(ix,site,isp).ge.10.or.
+     #                  iflvar(iy,site,isp).ge.10)) return
+      select case (fy)
       case (0)
-         axial_xy = iflvar(ix,site,sx).eq.0.and.equal_xy
-      case default
-         axial_xy = .false.
+         axial_xy=fx.eq.0.and.equal_xy
+      case (4,5)
+         axial_xy=fx.eq.0.or.fx.eq.1.or.fx.eq.2.or.fx.eq.7
+     #            .or.(fx.eq.6.and.isp.eq.1)
+      case (14,15)
+         axial_xy=isp.eq.1.and.(fx.eq.0.or.fx.eq.10)
       end select
       end function axial_xy
       end

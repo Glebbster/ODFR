@@ -120,8 +120,8 @@ def main():
             prepare_sites(root / case, args.inputs, [spectra])
             check_rejected(root / case, args.command, message)
 
-        # Site 2 cannot inherit from itself, a later site or a missing site.
-        for index in (2, 3, 5):
+        # Site 2 accepts only 0 (independent) or 1 (the preceding site).
+        for index in (-1, 2, 3, 5):
             parent = root / f"parent-{index}"
             prepare_sites(parent, args.inputs, [[range(3)]])
             par = parent / "p1-0.par"
