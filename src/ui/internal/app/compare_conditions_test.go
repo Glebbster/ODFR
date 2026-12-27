@@ -417,7 +417,7 @@ func TestCompareRunsMeasuredConditions(t *testing.T) {
 	if fixtures == "" || solvers == "" {
 		t.Skip("set ODFR_UI_TEST_FIXTURES and ODFR_UI_TEST_SOLVERS to compare staged solver runs")
 	}
-	solver := filepath.Join(solvers, "ODFR5_serial")
+	solver := filepath.Join(solvers, "ODFR_serial")
 	if runtime.GOOS == "windows" {
 		solver += ".exe"
 	}

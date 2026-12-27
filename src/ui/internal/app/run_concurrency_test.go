@@ -139,7 +139,7 @@ func copyRunFixture(t *testing.T) string {
 	}
 	solver := os.Getenv("ODFR_UI_SERIAL")
 	if solvers := os.Getenv("ODFR_UI_TEST_SOLVERS"); solver == "" && solvers != "" {
-		solver = filepath.Join(solvers, "ODFR5_serial")
+		solver = filepath.Join(solvers, "ODFR_serial")
 		if runtime.GOOS == "windows" {
 			solver += ".exe"
 		}

@@ -284,7 +284,7 @@ func TestBuildNamRejectsDuplicateGeneratedParAndSupportsSubdirSameBasename(t *te
 
 	// If real ODFR5_serial solver is available in test env, verify it accepts the generated series!
 	if solverDir := strings.TrimSpace(os.Getenv("ODFR_UI_TEST_SOLVERS")); solverDir != "" {
-		solverName := "ODFR5_serial"
+		solverName := "ODFR_serial"
 		if runtime.GOOS == "windows" {
 			solverName += ".exe"
 		}

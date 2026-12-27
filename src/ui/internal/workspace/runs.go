@@ -18,6 +18,8 @@ import (
 )
 
 type RunSummary struct {
+	SolverMode    string          `json:"solverMode,omitempty"`
+	SolverStatus  string          `json:"solverStatus,omitempty"`
 	Label         string          `json:"label"`
 	ModelID       string          `json:"modelId,omitempty"`
 	Managed       bool            `json:"managed,omitempty"`
@@ -182,14 +184,17 @@ func readRunResultForTarget(dir string, nam *odfr.NamFile, target *RunTarget, ta
 		if has(start) {
 			summary.HasStart = true
 			if summary.StartSSEW == nil {
-				summary.StartSSEW, _, _ = datLoss(Resolve(dir, start))
+				summary.StartSSEW, _, _, _ = datLoss(Resolve(dir, start))
 			}
 		}
 		if has(spec.SpecOut) {
 			summary.HasFinish = true
 			if summary.FinishSSEW == nil {
 				var fitStatus string
-				summary.FinishSSEW, summary.FinishSSEUnw, fitStatus = datLoss(Resolve(dir, spec.SpecOut))
+				summary.FinishSSEW, summary.FinishSSEUnw, summary.SolverMode, fitStatus = datLoss(Resolve(dir, spec.SpecOut))
+				if summary.SolverMode == "minpack" {
+					summary.SolverStatus = fitStatus
+				}
 				result.minpackFinished = i == 0 && odfr.MinpackConverged(fitStatus) &&
 					summary.FinishSSEW != nil && summary.FinishSSEUnw != nil
 			}
@@ -285,7 +290,7 @@ func (result *RunResultSnapshot) readModels(dir string, original, labeled odfr.N
 		// Global losses and convergence status describe the same task in
 		// every final DAT. Incomplete or mixed outputs cannot own covariance.
 		for _, spec := range labeled.Spectra[1:] {
-			weighted, unweighted, status := datLoss(Resolve(dir, spec.SpecOut))
+			weighted, unweighted, _, status := datLoss(Resolve(dir, spec.SpecOut))
 			if !odfr.MinpackConverged(status) || weighted == nil || unweighted == nil ||
 				!matchesLoss(*weighted, *result.Summary.FinishSSEW) ||
 				!matchesLoss(*unweighted, *result.Summary.FinishSSEUnw) {
@@ -331,6 +336,9 @@ func readDiagnostics(dir string, nam *odfr.NamFile, labeled odfr.NamTask, label 
 			return
 		}
 		result.Summary.CpuSeconds = cache.CpuSeconds
+		if result.Summary.SolverMode == "nl2sno" && cache.CpuSeconds != nil {
+			result.Summary.SolverStatus = cache.NL2Status
+		}
 		if cache.LossHistory != nil {
 			result.LossHistory = cache.LossHistory
 		}
@@ -352,6 +360,9 @@ func readDiagnostics(dir string, nam *odfr.NamFile, labeled odfr.NamTask, label 
 		block, report := matchedHistory(legacy, task, labeled, count, result.Summary)
 		if report != nil {
 			result.Summary.CpuSeconds = report.CpuSeconds
+			if result.Summary.SolverMode == "nl2sno" && report.CpuSeconds != nil {
+				result.Summary.SolverStatus = report.NL2Status
+			}
 			covariance, err := covarianceOf(dir, block, report, *result)
 			if err != nil {
 				result.Issues = append(result.Issues, err.Error())
@@ -364,10 +375,10 @@ func readDiagnostics(dir string, nam *odfr.NamFile, labeled odfr.NamTask, label 
 
 var datLossField = regexp.MustCompile(`\b(SSE_W|SSE_UNW)[ \t]*=[ \t]*([^ \t]+)`)
 
-func datLoss(path string) (weighted *float64, unweighted *float64, fitStatus string) {
+func datLoss(path string) (weighted *float64, unweighted *float64, mode, fitStatus string) {
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, nil, ""
+		return nil, nil, "", ""
 	}
 	defer file.Close()
 	// All global loss fields are written before the first spectrum row.
@@ -378,8 +389,8 @@ func datLoss(path string) (weighted *float64, unweighted *float64, fitStatus str
 		if strings.HasPrefix(line, "Hexp") || strings.HasPrefix(line, "Hmod") {
 			break
 		}
-		if status, ok := strings.CutPrefix(line, "MINPACK returned:"); ok {
-			fitStatus = strings.TrimSpace(status)
+		if m, status := odfr.DatMode(line); m != "" || status != "" {
+			mode, fitStatus = m, status
 		}
 		for _, field := range datLossField.FindAllStringSubmatch(line, -1) {
 			number := strings.NewReplacer("D", "E", "d", "e").Replace(field[2])
@@ -397,5 +408,5 @@ func datLoss(path string) (weighted *float64, unweighted *float64, fitStatus str
 			break
 		}
 	}
-	return weighted, unweighted, fitStatus
+	return weighted, unweighted, mode, fitStatus
 }

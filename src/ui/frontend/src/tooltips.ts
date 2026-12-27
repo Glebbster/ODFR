@@ -17,27 +17,27 @@ export const metricTooltips: Record<MetricTooltipKey, LocalizedTooltip> = {
       title: 'Loss (unweighted SSE)',
       formula: 'Loss = Σ (S_exp − S_mod)²',
       body: 'Unweighted sum of squared residuals between the experimental and simulated EPR spectra across all model grid points.',
-      note: 'Corresponds to SSE_UNW in ODFR5.',
+      note: 'Corresponds to SSE_UNW in ODFR.',
     },
     ru: {
       title: 'Loss (невзвешенная SSE)',
       formula: 'Loss = Σ (S_exp − S_mod)²',
       body: 'Невзвешенная сумма квадратов разностей экспериментального и модельного спектров ЭПР по всем точкам сетки модели.',
-      note: 'Соответствует SSE_UNW в ODFR5.',
+      note: 'Соответствует SSE_UNW в ODFR.',
     },
   },
   lossWeighted: {
     en: {
       title: 'Loss weighted (objective function)',
       formula: 'Loss weighted = Σ (wᵢ · (S_exp − S_mod))² / norm + P_ODF',
-      body: 'Weighted objective minimized by ODFR5 during fitting. Includes point weights wᵢ (from weight / weight.dat for iwflag = 4 or 5), normalization norm (via rmsn), and the ODF negativity penalty P_ODF.',
-      note: 'Corresponds to SSE_W in ODFR5.',
+      body: 'Weighted objective minimized by ODFR during fitting. Includes point weights wᵢ (from weight / weight.dat for iwflag = 4 or 5), normalization norm (via rmsn), and the ODF negativity penalty P_ODF.',
+      note: 'Corresponds to SSE_W in ODFR.',
     },
     ru: {
       title: 'Loss weighted (целевая функция)',
       formula: 'Loss weighted = Σ (wᵢ · (S_exp − S_mod))² / norm + P_ODF',
-      body: 'Взвешенная целевая функция, минимизируемая ODFR5 при подборе. Учитывает точечные веса wᵢ (из weight / weight.dat при iwflag = 4 или 5), нормировку norm (через rmsn) и штраф P_ODF за отрицательность ODF.',
-      note: 'Соответствует SSE_W в ODFR5.',
+      body: 'Взвешенная целевая функция, минимизируемая ODFR при подборе. Учитывает точечные веса wᵢ (из weight / weight.dat при iwflag = 4 или 5), нормировку norm (через rmsn) и штраф P_ODF за отрицательность ODF.',
+      note: 'Соответствует SSE_W в ODFR.',
     },
   },
   deltaLossWeighted: {
@@ -100,13 +100,13 @@ export const parameterTooltips: ParameterTooltipMap = {
     ru: {
       title: 'Kcontrol — режим работы решателя',
       formula: '0 = MINPACK · 2 = расчёт · 3 = NL2SOL',
-      body: 'Определяет алгоритм ODFR5: 0 — подбор Левенберга–Марквардта (MINPACK), 2 — разовый расчёт спектра без подгонки, 3 — подбор NL2SOL.',
+      body: 'Определяет алгоритм ODFR: 0 — подбор Левенберга–Марквардта (MINPACK), 2 — разовый расчёт спектра без подгонки, 3 — подбор NL2SOL.',
       note: 'Значение 1 зарезервировано для штатной остановки через temp 1.par.',
     },
     en: {
       title: 'Kcontrol — solver execution mode',
       formula: '0 = MINPACK · 2 = single calc · 3 = NL2SOL',
-      body: 'Selects the ODFR5 mode: 0 = Levenberg–Marquardt fit (MINPACK), 2 = single spectrum simulation, 3 = NL2SOL nonlinear least-squares fit.',
+      body: 'Selects the ODFR mode: 0 = Levenberg–Marquardt fit (MINPACK), 2 = single spectrum simulation, 3 = NL2SOL nonlinear least-squares fit.',
       note: 'Value 1 is reserved as the soft-stop signal in temp 1.par.',
     },
   },
@@ -227,13 +227,13 @@ export const parameterTooltips: ParameterTooltipMap = {
       title: 'RMSN — среднеквадратичный шум спектра',
       formula: 'rᵢ = wᵢ · (S_exp − S_mod) / RMSN',
       body: 'Оценка уровня шума экспериментального спектра для нормировки невязки при IWflag = 1–3 или 5 (чтобы сумма квадратов приближала χ²).',
-      note: 'Если RMSN ≤ 0, ODFR5 автоматически подставляет 1.0.',
+      note: 'Если RMSN ≤ 0, ODFR автоматически подставляет 1.0.',
     },
     en: {
       title: 'RMSN — experimental RMS noise level',
       formula: 'rᵢ = wᵢ · (S_exp − S_mod) / RMSN',
       body: 'Estimated experimental noise used to normalize residuals when IWflag is 1–3 or 5 so squared residuals approximate χ².',
-      note: 'If RMSN ≤ 0, ODFR5 defaults it to 1.0.',
+      note: 'If RMSN ≤ 0, ODFR defaults it to 1.0.',
     },
   },
   keyIparm: {
@@ -445,13 +445,13 @@ export const parameterTooltips: ParameterTooltipMap = {
       title: 'Shift — сдвиг модельного спектра по полю',
       formula: 'Ед.: Гс',
       body: 'Общий сдвиг расчётного спектра по магнитному полю в гауссах (компенсирует неточность калибровки B0 / резонатора).',
-      note: 'В ODFR5 берётся из сайта #1 и одинаков для всех сайтов спектра.',
+      note: 'В ODFR берётся из сайта #1 и одинаков для всех сайтов спектра.',
     },
     en: {
       title: 'Shift — simulated magnetic-field shift',
       formula: 'Unit: G',
       body: 'Global field offset in Gauss applied to the simulated spectrum (compensates minor B0 calibration offsets).',
-      note: 'In ODFR5, site #1’s shift is shared across all sites of the spectrum.',
+      note: 'In ODFR, site #1’s shift is shared across all sites of the spectrum.',
     },
   },
   phase: {
@@ -505,13 +505,13 @@ export const parameterTooltips: ParameterTooltipMap = {
       title: 'Gib2 — угловая добавка гауссова уширения (sin²ψ)',
       formula: 'gib = Gib0 + Gib2 · sin²ψ,  wline = √(gib² + Lbg²) (Гс)',
       body: 'Аксиальная угловая добавка к неоднородному гауссову уширению (при GibX = 0).',
-      note: 'Если GibX > 0, ODFR5 автоматически обнуляет Gib2 и переходит на формулу с GibX.',
+      note: 'Если GibX > 0, ODFR автоматически обнуляет Gib2 и переходит на формулу с GibX.',
     },
     en: {
       title: 'Gib2 — angular Gaussian broadening term (sin²ψ)',
       formula: 'gib = Gib0 + Gib2 · sin²ψ,  wline = √(gib² + Lbg²) (G)',
       body: 'Axial orientation-dependent Gaussian linewidth increment (active when GibX = 0).',
-      note: 'When GibX > 0, ODFR5 automatically zeroes Gib2 and switches to the GibX formula.',
+      note: 'When GibX > 0, ODFR automatically zeroes Gib2 and switches to the GibX formula.',
     },
   },
   gibX: {
@@ -773,11 +773,11 @@ export const parameterTooltips: ParameterTooltipMap = {
   'pot2.2': {
     ru: {
       title: 'dlam — разброс ориентации директора',
-      body: 'Параметр распределения локального директора (учёт мозаичности / дисперсии ориентирующего потенциала в ODFR5).',
+      body: 'Параметр распределения локального директора (учёт мозаичности / дисперсии ориентирующего потенциала в ODFR).',
     },
     en: {
       title: 'dlam — director orientation spread',
-      body: 'Parameter describing mosaic spread of the local director / potential dispersion in ODFR5.',
+      body: 'Parameter describing mosaic spread of the local director / potential dispersion in ODFR.',
     },
   },
   ipdf: {
@@ -795,11 +795,11 @@ export const parameterTooltips: ParameterTooltipMap = {
   ipt: {
     ru: {
       title: 'IPT — число ненулевых членов потенциала',
-      body: 'Количество активных коэффициентов потенциала (c20…dlam). ODFR5 автоматически корректирует IPT по ненулевым или варьируемым членам.',
+      body: 'Количество активных коэффициентов потенциала (c20…dlam). ODFR автоматически корректирует IPT по ненулевым или варьируемым членам.',
     },
     en: {
       title: 'IPT — number of active potential terms',
-      body: 'Count of active orienting potential terms (c20…dlam). ODFR5 automatically adjusts IPT from nonzero or varying terms.',
+      body: 'Count of active orienting potential terms (c20…dlam). ODFR automatically adjusts IPT from nonzero or varying terms.',
     },
   },
   angles: {
@@ -872,12 +872,12 @@ export const parameterTooltips: ParameterTooltipMap = {
     ru: {
       title: '2I — удвоенный спин доп. ядра',
       formula: '1 → I = 1/2 (¹H, ¹³C, ¹⁹F) · 2 → I = 1 (²H, ¹⁴N)',
-      body: 'Спин дополнительного ядра для учёта суперсверхтонкого расщепления (в ODFR5 поддерживаются 2I = 1 и 2).',
+      body: 'Спин дополнительного ядра для учёта суперсверхтонкого расщепления (в ODFR поддерживаются 2I = 1 и 2).',
     },
     en: {
       title: '2I — twice the spin of additional nucleus',
       formula: '1 → I = 1/2 (¹H, ¹³C, ¹⁹F) · 2 → I = 1 (²H, ¹⁴N)',
-      body: 'Spin of the additional superhyperfine nucleus (ODFR5 supports 2I = 1 and 2).',
+      body: 'Spin of the additional superhyperfine nucleus (ODFR supports 2I = 1 and 2).',
     },
   },
   'addNucleus.eq': {
@@ -955,11 +955,11 @@ export const parameterTooltips: ParameterTooltipMap = {
   'odf.knet': {
     ru: {
       title: 'Knet — густота сетки интегрирования ODF',
-      body: 'Число узлов угловой сетки, используемой ODFR5 для нормировки ODF и вычисления отрицательной части.',
+      body: 'Число узлов угловой сетки, используемой ODFR для нормировки ODF и вычисления отрицательной части.',
     },
     en: {
       title: 'Knet — ODF integration mesh size',
-      body: 'Angular mesh resolution used by ODFR5 to integrate ODF normalization and detect negative regions.',
+      body: 'Angular mesh resolution used by ODFR to integrate ODF normalization and detect negative regions.',
     },
   },
   'odf.odfType': {

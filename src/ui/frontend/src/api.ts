@@ -93,6 +93,7 @@ export type RunSummary = {
   hasStart: boolean; hasFinish: boolean; hasResultPar: boolean; hasResultOdf: boolean;
   startSSEW?: number; finishSSEW?: number; finishSSEUnw?: number; deltaSSEW?: number;
   modifiedAt: string; hasCovariance: boolean; cpuSeconds?: number;
+  solverMode?: string; solverStatus?: string;
 };
 export type RunResult = {
   summary: RunSummary; resultPars: (ParFile | null)[] | null; resultOdf?: OdfFile | null;
@@ -299,7 +300,7 @@ declare global {
 // Wails injects these bindings when the native application loads the assets.
 export function app(): AppBinding {
   const binding = window.go?.main?.App;
-  if (!binding) throw new Error('Wails backend is unavailable. Launch ODFR5-UI or wails dev.');
+  if (!binding) throw new Error('Wails backend is unavailable. Launch ODFR or wails dev.');
   // Generated Wails types omit nulls and describe Go []byte as number[] even though JSON sends base64.
   const generated: Record<keyof AppBinding, unknown> = bindings;
   return generated as AppBinding;

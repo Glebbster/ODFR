@@ -226,6 +226,9 @@ func storeFitMetadata(dir string, original, labeled, execution *odfr.NamFile, la
 		block, report := matchedHistory(history, task, execution.Tasks[task], count, res.Summary)
 		if report != nil {
 			metadata.CpuSeconds = report.CpuSeconds
+			if report.CpuSeconds != nil {
+				metadata.NL2Status = report.NL2Status
+			}
 		}
 		covariance, err := covarianceOf(dir, block, report, res)
 		if err != nil {

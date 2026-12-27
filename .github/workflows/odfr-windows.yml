@@ -46,3 +46,30 @@ jobs:
         run: |
           $bin = Join-Path $env:TOOLCHAIN_ROOT 'ucrt64\bin'
           & ./platforms/windows/verify.ps1 -ToolchainBin $bin -BuildDir (Join-Path $env:RUNNER_TEMP 'odfr') -Repeat ([int]$env:TEST_REPEATS) -Stability:($env:STABILITY_RUN -eq 'true')
+      - name: Check public example data and site contributions
+        shell: pwsh
+        run: python tests/check_examples.py
+
+  interface:
+    name: Windows x64 desktop and CLI
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build interface and run unit tests
+        shell: pwsh
+        env:
+          ODFR_UI_CONFIG: ${{ runner.temp }}\odfr-settings.json
+          ODFR_UI_CACHE: ${{ runner.temp }}\odfr-cache
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:Path = "C:\mingw64\bin;$(go env GOPATH)\bin;$env:Path"
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+          ./platforms/windows/build-ui.ps1 -OutputDir (Join-Path $env:RUNNER_TEMP 'bin')
+          Set-Location src/ui
+          go test ./...
+          go vet ./...
+          npm --prefix frontend test

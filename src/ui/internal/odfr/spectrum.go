@@ -222,11 +222,37 @@ func isDatHeader(line string) bool {
 	return len(fields) >= 4 && slices.Equal(fields[:4], []string{"hexp", "sexp", "hmod", "smod"})
 }
 
+// DatMode distinguishes a solver mode from an actual convergence report.
+// Older solvers wrote a MINPACK placeholder even for Kcontrol 2 and 3.
+func DatMode(line string) (mode, status string) {
+	line = strings.TrimSpace(line)
+	switch lower := strings.ToLower(line); {
+	case lower == "forward calculation (no fit)":
+		return "forward", ""
+	case lower == "nl2sno mode (see history for solver status)":
+		return "nl2sno", ""
+	case strings.HasPrefix(lower, "minpack returned:"):
+		status = strings.TrimSpace(line[len("minpack returned:"):])
+		if strings.EqualFold(status, "Does not complete") {
+			return "", status
+		}
+		return "minpack", status
+	}
+	return "", ""
+}
+
 func readDatMetadata(out *Spectrum, line string) error {
+	if mode, status := DatMode(line); mode != "" || status != "" {
+		if mode != "" {
+			out.Metadata["solver_mode"] = mode
+		}
+		if status != "" {
+			out.Metadata["fit_status"] = status
+		}
+		return nil
+	}
 	lower := strings.ToLower(line)
 	switch {
-	case strings.HasPrefix(lower, "minpack returned:"):
-		out.Metadata["fit_status"] = strings.TrimSpace(line[len("minpack returned:"):])
 	case strings.HasPrefix(lower, "eff. g:"), strings.HasPrefix(lower, "eff. a:"):
 		name := line[:len("eff. g")]
 		fields := strings.Fields(line[len("eff. g:"):])

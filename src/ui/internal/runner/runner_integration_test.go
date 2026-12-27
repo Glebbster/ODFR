@@ -898,7 +898,7 @@ func realFixture(t *testing.T, name string) (string, string) {
 	if err != nil {
 		t.Fatal(fmt.Errorf("copy integration fixture: %w", err))
 	}
-	bin := filepath.Join(solvers, "ODFR5_serial")
+	bin := filepath.Join(solvers, "ODFR_serial")
 	if runtime.GOOS == "windows" {
 		bin += ".exe"
 	}

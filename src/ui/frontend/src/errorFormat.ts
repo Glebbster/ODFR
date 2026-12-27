@@ -186,6 +186,15 @@ function formatCodedError(coded: CodedError, language: Language, fallbackMessage
           : 'Workspace is busy with another calculation. Wait for completion or stop the active run.',
       };
     case 'solver_not_found': {
+      if (/mpiexec(?:\.exe)?$/i.test(params.binary ?? '') || coded.message?.includes('MPI launcher unavailable')) {
+        return {
+          code: coded.code,
+          message: ru
+            ? 'Не найден mpiexec. В Windows установите Microsoft MPI, укажите путь к mpiexec в настройках или выберите Serial.'
+            : 'Cannot find mpiexec. On Windows, install Microsoft MPI, set the mpiexec path in Settings or select Serial.',
+          action: { kind: 'openSettings', label: ru ? 'Настройки' : 'Settings' },
+        };
+      }
       const binPart = params.binary
         ? (ru ? ` «${params.binary}»` : ` "${params.binary}"`)
         : '';

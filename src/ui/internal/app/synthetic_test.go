@@ -266,7 +266,7 @@ func testSerialSolver(t *testing.T) string {
 	if root == "" {
 		t.Skip("set ODFR_UI_TEST_SOLVERS to run the serial solver")
 	}
-	bin, err := filepath.Abs(filepath.Join(root, "ODFR5_serial"))
+	bin, err := filepath.Abs(filepath.Join(root, "ODFR_serial"))
 	if err != nil {
 		t.Fatal(err)
 	}

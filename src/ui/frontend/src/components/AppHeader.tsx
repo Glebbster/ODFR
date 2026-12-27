@@ -30,8 +30,8 @@ export function AppHeader({
 }: AppHeaderProps) {
   return (
     <header className="app-header">
-      <div className="product"><span className="product-mark"><OdfrLogo size={31} /></span><strong>ODFR5</strong></div>
-      <nav className="nav-tabs" aria-label="ODFR5">
+      <div className="product" role="img" aria-label="ODFR"><OdfrLogo wordmark /></div>
+      <nav className="nav-tabs" aria-label="ODFR">
         <button aria-current={tab === 'workspace' ? 'page' : undefined} onClick={() => onTab('workspace')}><FolderOpen size={16} />{t.workspace}</button>
         <button aria-current={tab === 'workbench' ? 'page' : undefined} disabled={!readyDraft} onClick={() => onTab('workbench')}><Activity size={16} />{t.workbench}</button>
         <button aria-current={tab === 'synthesis' ? 'page' : undefined} disabled={!hasDir} onClick={onOpenSynthesis}><FlaskConical size={16} />{t.synthesis}</button>

@@ -48,7 +48,7 @@ func publishWithFingerprints(outputs []publication, runMode string) ([]string, m
 			continue
 		}
 		if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
-			return nil, nil, fmt.Errorf("ODFR5 did not write %s. See the run log", file.to)
+			return nil, nil, fmt.Errorf("ODFR did not write %s. See the run log", file.to)
 		}
 		if file.format != outputAuxiliary && !validated[file.from] {
 			if err := validateOutput(file); err != nil {

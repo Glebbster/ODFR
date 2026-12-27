@@ -150,11 +150,11 @@ describe('formatAppError', () => {
       coded: {
         code: 'solver_not_found',
         message: 'executable file not found',
-        params: { binary: 'C:\\bin\\ODFR5_serial.exe' },
+        params: { binary: 'C:\\bin\\ODFR_serial.exe' },
       },
       expectedAction: 'openSettings',
-      ruContains: ['Не найден исполняемый файл решателя «C:\\bin\\ODFR5_serial.exe». Укажите путь в «Настройках».'],
-      enContains: ['Solver executable not found "C:\\bin\\ODFR5_serial.exe". Configure its path in Settings.'],
+      ruContains: ['Не найден исполняемый файл решателя «C:\\bin\\ODFR_serial.exe». Укажите путь в «Настройках».'],
+      enContains: ['Solver executable not found "C:\\bin\\ODFR_serial.exe". Configure its path in Settings.'],
     },
     {
       coded: {
@@ -241,12 +241,12 @@ describe('formatAppError', () => {
     const override: CodedError = {
       code: 'solver_not_found',
       message: 'missing binary',
-      params: { binary: 'ODFR5_mpi.exe' },
+      params: { binary: 'ODFR_mpi.exe' },
     };
 
     const result = formatAppError(new Error(encodeWireEnvelope(embedded, 'busy')), 'en', override);
     expect(result.code).toBe('solver_not_found');
-    expect(result.message).toContain('ODFR5_mpi.exe');
+    expect(result.message).toContain('ODFR_mpi.exe');
     expect(result.action).toEqual({ kind: 'openSettings', label: 'Open settings' });
   });
 
@@ -257,4 +257,11 @@ describe('formatAppError', () => {
     expect(formatAppError(null, 'en')).toEqual({ message: '' });
     expect(formatAppError(42, 'en')).toEqual({ message: '42' });
   });
+});
+
+it('points to Microsoft MPI and the Serial fallback', () => {
+  const wire = encodeWireEnvelope({ code: 'solver_not_found', message: 'missing', params: { binary: 'mpiexec' } });
+  for (const language of ['ru', 'en'] as const) {
+    expect(formatAppError(wire, language).message).toMatch(/Microsoft MPI.*Serial/);
+  }
 });

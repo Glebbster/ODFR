@@ -170,6 +170,14 @@ func loadSpectrumView(s *WorkspaceSnapshot, r SpectrumViewRequest, includeLiveFr
 		}
 	}
 	if includeLiveFrames && out.Finish != nil {
+		// Trust only diagnostics matched to this result, never a loose history line.
+		if out.Finish.Metadata["solver_mode"] == "nl2sno" {
+			if run, err := workspace.LoadRunResult(s.Dir, s.Nam, r.Label, r.Task); err == nil && run.Summary.SolverMode == "nl2sno" && run.Summary.SolverStatus != "" &&
+				run.Summary.FinishSSEW != nil && out.Finish.Metadata["sse_w"] == *run.Summary.FinishSSEW &&
+				run.Summary.FinishSSEUnw != nil && out.Finish.Metadata["sse_unw"] == *run.Summary.FinishSSEUnw {
+				out.Finish.Metadata["fit_status"] = run.Summary.SolverStatus
+			}
+		}
 		out.LiveFrames = workspace.LoadLiveFrames(s.Dir, s.Nam, lt, target.Label, r.Task, r.Spectrum)
 	}
 	return out, nil

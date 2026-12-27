@@ -1,3 +1,4 @@
+import { solverNote } from '../solverNote';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ArrowDownToLine, CheckCircle2, GitCompareArrows, HelpCircle, X } from 'lucide-react';
 import type { ConditionsComparison, Language, RunSummary } from '../api';
@@ -123,6 +124,7 @@ export function RunHistoryPanel({
               <small>
                 {Number.isFinite(timestamp) ? date.format(timestamp) : t.none}
                 {run.managed && run.origin && <> · <span>{m.originFrom} {originSource}</span></>}
+                {run.solverMode && <> · {solverNote(run.solverMode, run.solverStatus, language)}</>}
                 {run.cpuSeconds != null && <> · <span title={t.cpuTime}>{formatScientific(run.cpuSeconds, 4)} {t.seconds}</span></>}
                 {run.hasCovariance && <> · <span title={t.covariance}>±σ</span></>}
               </small>

@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
@@ -3695,6 +3696,46 @@ test('Invariant 36 (file status): draft paths, ESR picker, missing outputs, undo
   await expectStatus('Результат DAT', 'pending');
   assert.ok(await page.getByTestId('save-btn').isEnabled());
   assert.deepEqual(await fs.readFile(nam), before);
+  assert.deepEqual(errors, []);
+  done();
+});
+
+// This scenario uses the actual public distribution, never a private workspace.
+test('Invariant 37 (Studies): all 42 shipped results survive two calculations including a parameter change', { timeout: 300_000 }, async (t) => {
+  const { page, errors, openFolder, waitFinished, done } = await setupBrowser(t, 1520, 980);
+  const examples = process.env.ODFR_UI_EXAMPLES ?? fileURLToPath(new URL('../../../../examples/', import.meta.url));
+  let count = 0;
+  for (const sample of ['LC-FL', 'LC-PR', 'ISO-FL']) {
+    const dir = await fs.mkdtemp(path.join(artifacts, 'study-' + sample + '-'));
+    await fs.cp(path.join(examples, 'Studies', 'GO-Membranes-Orientational-Order', sample), dir, { recursive: true });
+    const output = path.join(dir, 'results');
+    const names = (await fs.readdir(output)).sort();
+    assert.equal(names.length, 29);
+    const digest = async (name) => crypto.createHash('sha256').update(await fs.readFile(path.join(output, name))).digest('hex');
+    const saved = () => Promise.all(names.map(digest));
+    const original = await saved();
+    await openFolder(dir);
+    await page.locator('.spectrum-panel [data-curve-id="finish"] input').check();
+    await page.waitForFunction(() => document.querySelector('.solver-note')?.textContent.includes('без подгонки'));
+    const chart = await inspectRenderedChart(page);
+    assert.ok(chart.series.some(s => s.id === '0.finish' && s.points === 1024));
+    await page.getByTestId('calc-btn').click();
+    await waitFinished(++count);
+    assert.deepEqual(await saved(), original);
+    const starts = names.filter(n => n.endsWith('.dat')).map(n => n.replace('.dat', '_start.dat'));
+    assert.equal(starts.length, 14);
+    const before = await Promise.all(starts.map(digest));
+    const shift = page.locator('[data-parameter-path="pars.0.sites.0.shift.value"] input');
+    await shift.fill(String(Number(await shift.inputValue()) + 0.4));
+    await shift.press('Enter');
+    await page.getByTestId('save-btn').click();
+    await confirmModifyCurrent(page);
+    await page.waitForFunction(() => document.querySelector('[data-testid="save-btn"]')?.disabled);
+    await page.getByTestId('calc-btn').click();
+    await waitFinished(++count);
+    assert.notEqual(await digest(starts[0]), before[0]);
+    assert.deepEqual(await saved(), original);
+  }
   assert.deepEqual(errors, []);
   done();
 });

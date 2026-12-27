@@ -527,7 +527,7 @@ export function preprocessSpectrum(
   }
   const exceedsMaxPoints = h.length > MAX_ESR_POINTS;
   if (exceedsMaxPoints) {
-    warnings.push(`В спектре ${h.length} точек (> 4096): решатель ODFR5 проредит сетку при чтении`);
+    warnings.push(`В спектре ${h.length} точек (> 4096): решатель ODFR проредит сетку при чтении`);
   }
 
   return {

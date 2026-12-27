@@ -8,6 +8,8 @@ import (
 	"runtime"
 	"strings"
 
+	"odfr-ui/internal/config"
+
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/menu"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -17,6 +19,17 @@ import (
 
 //go:embed all:frontend/dist
 var assets embed.FS
+
+// Keep WebView2 storage stable when an existing installation changes EXE name.
+func webviewProfile(cache, appData string) string {
+	if cache != "" {
+		return filepath.Join(cache, "webview")
+	}
+	if filepath.IsAbs(appData) {
+		return filepath.Join(appData, "ODFR5-UI.exe")
+	}
+	return ""
+}
 
 func main() {
 	app := &App{}
@@ -32,11 +45,11 @@ func main() {
 		appMenu.Append(menu.EditMenu())
 	}
 	browserOptions := &windows.Options{}
-	if cache := os.Getenv("ODFR_UI_CACHE"); cache != "" {
-		browserOptions.WebviewUserDataPath = filepath.Join(cache, "webview")
+	if runtime.GOOS == "windows" {
+		browserOptions.WebviewUserDataPath = webviewProfile(os.Getenv("ODFR_UI_CACHE"), os.Getenv("APPDATA"))
 	}
 	err := wails.Run(&options.App{
-		Windows: browserOptions, Menu: appMenu, Title: "ODFR5 Studio", Width: 1400, Height: 900, MinWidth: 850, MinHeight: 580,
+		Windows: browserOptions, Menu: appMenu, Title: "ODFR " + config.BuildVersion, Width: 1400, Height: 900, MinWidth: 850, MinHeight: 580,
 		BackgroundColour: options.NewRGB(244, 247, 245),
 		AssetServer:      &assetserver.Options{Assets: assets},
 		OnStartup:        app.startup, OnBeforeClose: app.beforeClose,

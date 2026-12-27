@@ -1258,6 +1258,7 @@ export namespace odfr {
 	    }
 	}
 	export class CovarianceSummary {
+	    nl2Status?: string;
 	    nprm: number;
 	    sseW: number;
 	    sseUnw: number;
@@ -1272,6 +1273,7 @@ export namespace odfr {
 
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.nl2Status = source["nl2Status"];
 	        this.nprm = source["nprm"];
 	        this.sseW = source["sseW"];
 	        this.sseUnw = source["sseUnw"];
@@ -2129,6 +2131,8 @@ export namespace workspace {
 	    }
 	}
 	export class RunSummary {
+	    solverMode?: string;
+	    solverStatus?: string;
 	    label: string;
 	    modelId?: string;
 	    managed?: boolean;
@@ -2153,6 +2157,8 @@ export namespace workspace {
 
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.solverMode = source["solverMode"];
+	        this.solverStatus = source["solverStatus"];
 	        this.label = source["label"];
 	        this.modelId = source["modelId"];
 	        this.managed = source["managed"];

@@ -461,13 +461,13 @@ func buildCommand(req Request) ([]string, error) {
 	if req.Ranks > 0 {
 		mpiexec, err := config.Resolve(req.MPIExec, "mpiexec")
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("MPI launcher unavailable. Install Microsoft MPI on Windows, configure mpiexec, or use Serial: %w", err)
 		}
 		configured := req.MPI
 		if req.Bin != "" {
 			configured = req.Bin
 		}
-		bin, err := config.Resolve(configured, "ODFR5_mpi")
+		bin, err := config.Resolve(configured, "ODFR_mpi")
 		if err != nil {
 			return nil, err
 		}
@@ -477,7 +477,7 @@ func buildCommand(req Request) ([]string, error) {
 	if req.Bin != "" {
 		configured = req.Bin
 	}
-	bin, err := config.Resolve(configured, "ODFR5_serial")
+	bin, err := config.Resolve(configured, "ODFR_serial")
 	if err != nil {
 		return nil, err
 	}

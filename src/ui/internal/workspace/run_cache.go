@@ -24,6 +24,7 @@ type LossPoint struct {
 }
 
 type fitMetadata struct {
+	NL2Status     string                  `json:"nl2Status,omitempty"`
 	Version       int                     `json:"version"`
 	Fingerprint   string                  `json:"fingerprint"`
 	Covariance    *odfr.CovarianceSummary `json:"covariance,omitempty"`

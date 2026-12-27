@@ -72,10 +72,11 @@ h3 { font-size: 15px; font-weight: 700; }
 .muted { color: var(--muted); }
 .app-shell { height: 100%; display: flex; flex-direction: column; }
 .app-header { flex: 0 0 50px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; gap: 20px; user-select: none; }
-.product { display: flex; align-items: center; gap: 9px; color: var(--strong); font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
-.product-mark { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-:root[data-theme="dark"] :is(.product-mark, .chart-empty) > svg {
-  filter: grayscale(1) sepia(.45) hue-rotate(172deg) saturate(1.6);
+.product { display: flex; flex: none; align-items: center; }
+:root[data-theme="dark"] {
+  --logo-rust: #ff8b57;
+  --logo-slate: #afc1d3;
+  --logo-ink: #f0f3f6;
 }
 .nav-tabs { align-self: stretch; display: flex; gap: 4px; }
 .nav-tabs button { display: inline-flex; gap: 7px; align-items: center; padding: 0 14px; color: var(--muted); border-bottom: 2px solid transparent; border-radius: 0; font-size: 15px; font-weight: 400; }

@@ -117,7 +117,7 @@ func TestSynthesizeSpectrumNative(t *testing.T) {
 	if solverDir == "" {
 		t.Skip("set ODFR_UI_TEST_SOLVERS to run real synthesis integration")
 	}
-	solver, err := config.Resolve(filepath.Join(solverDir, "ODFR5_serial"), "ODFR5_serial")
+	solver, err := config.Resolve(filepath.Join(solverDir, "ODFR_serial"), "ODFR_serial")
 	if err != nil {
 		t.Fatal(err)
 	}

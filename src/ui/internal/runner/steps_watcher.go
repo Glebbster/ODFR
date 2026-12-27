@@ -278,6 +278,7 @@ func (watcher *stepWatcher) pollTempFiles() {
 		}
 		// lfunR calls SpecOUT(..., info=0) which writes "Does not complete" during live iterations.
 		delete(spec.Metadata, "fit_status")
+		delete(spec.Metadata, "solver_mode")
 		if isp == 0 {
 			firstSSEW = spec.Metadata["sse_w"]
 			firstSSEUnw = spec.Metadata["sse_unw"]

@@ -25,6 +25,7 @@ type CorrelationPair struct {
 }
 
 type HistoryReport struct {
+	NL2Status  string   `json:"nl2Status,omitempty"`
 	Nprm       int      `json:"nprm"`
 	SSEW       float64  `json:"sseW"`
 	SSEUnw     float64  `json:"sseUnw"`
@@ -131,6 +132,17 @@ func sameHistorySSE(actual, expected float64) bool {
 	return math.Abs(actual-expected)/expected <= historyLossTolerance
 }
 
+// Only accept terminal lines written by ITSMRY in the same simulation.
+func isNL2Status(line string) bool {
+	switch line {
+	case "X-convergence.", "Relative function convergence.", "X- and relative function convergence.",
+		"Absolute function convergence.", "Singular convergence.", "False convergence.",
+		"Function evaluation limit.", "Iteration limit.", "Stopx.":
+		return true
+	}
+	return false
+}
+
 type historyRun struct {
 	report                      HistoryReport
 	covariance                  historyCovariance
@@ -157,6 +169,8 @@ func scanHistory(input io.Reader, visit func(historyRun)) error {
 		switch {
 		case historySimulation.MatchString(line) || strings.HasPrefix(lower, "odfr") && strings.Contains(lower, " version "):
 			flush()
+		case isNL2Status(line) && !current.inReport:
+			current.report.NL2Status = line
 		case strings.HasPrefix(lower, "final loss reporting:"):
 			if current.inReport {
 				flush()

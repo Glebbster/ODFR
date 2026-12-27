@@ -11,12 +11,12 @@ function shortHash(hash?: string): string {
 export function formatBuildDiagnostics(info: BuildInfo): string {
   const commit = info.commit ? `${info.commit}${info.commitDirty ? '-dirty' : ''}` : 'unknown';
   const lines = [
-    `ODFR5-UI v${info.version} (${commit})`,
+    `ODFR v${info.version} (${commit})`,
     info.buildDate ? `BuildDate: ${info.buildDate}` : '',
     `Go: ${info.goVersion}`,
     `App: ${info.app.path || '—'} [SHA-256: ${info.app.sha256 || '—'}]`,
-    `ODFR5_serial: ${info.serial.exists ? info.serial.path : 'not found'} [SHA-256: ${info.serial.sha256 || '—'}]`,
-    `ODFR5_mpi: ${info.mpi.exists ? info.mpi.path : 'not found'} [SHA-256: ${info.mpi.sha256 || '—'}]`,
+    `ODFR_serial: ${info.serial.exists ? info.serial.path : 'not found'} [SHA-256: ${info.serial.sha256 || '—'}]`,
+    `ODFR_mpi: ${info.mpi.exists ? info.mpi.path : 'not found'} [SHA-256: ${info.mpi.sha256 || '—'}]`,
   ];
   return lines.filter(Boolean).join('\n');
 }
@@ -86,7 +86,7 @@ export function Settings({ value, t, save, close, pick, loadBuildInfo }: {
         </div>
         <h3>{t.binaryPaths}</h3>
         <p className="muted">{t.binariesHint}</p>
-        {([['serial', 'ODFR5_serial'], ['mpi', 'ODFR5_mpi'], ['mpiExec', 'mpiexec']] as const).map(([field, label]) => <div className="setting-entry" key={field}>
+        {([['serial', 'ODFR_serial'], ['mpi', 'ODFR_mpi'], ['mpiExec', 'mpiexec']] as const).map(([field, label]) => <div className="setting-entry" key={field}>
           <label htmlFor={field}>{label}</label>
           <div className="pair-field"><input id={field} className="mono" value={settings[field]} onChange={(e) => setSettings({ ...settings, [field]: e.target.value })} />
             <button type="button" className="icon-btn" title={t.browse} aria-label={`${t.browse} · ${label}`}
@@ -109,8 +109,8 @@ export function Settings({ value, t, save, close, pick, loadBuildInfo }: {
               </span>
             </div>
             <BinaryRow label={t.executable} bin={buildInfo.app} t={t} />
-            <BinaryRow label="ODFR5_serial" bin={buildInfo.serial} t={t} />
-            <BinaryRow label="ODFR5_mpi" bin={buildInfo.mpi} t={t} />
+            <BinaryRow label="ODFR_serial" bin={buildInfo.serial} t={t} />
+            <BinaryRow label="ODFR_mpi" bin={buildInfo.mpi} t={t} />
           </div>
         </section>}
       </div>

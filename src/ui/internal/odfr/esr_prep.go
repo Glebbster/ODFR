@@ -167,7 +167,7 @@ func PreprocessSpectrum(rawX, rawY []float64, opts EsrPrepOptions) (*PreparedSpe
 		warnings = append(warnings, "В спектре есть неположительные значения поля. Установите Hmin > 0")
 	}
 	if len(h) > 4096 {
-		warnings = append(warnings, fmt.Sprintf("В спектре %d точек (> 4096): решатель ODFR5 проредит сетку при чтении", len(h)))
+		warnings = append(warnings, fmt.Sprintf("В спектре %d точек (> 4096): решатель ODFR проредит сетку при чтении", len(h)))
 	}
 
 	return &PreparedSpectrum{

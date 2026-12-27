@@ -45,7 +45,7 @@ func SynthesizeSpectrum(ctx context.Context, req SynthesizeRequest) (result *Syn
 	if err != nil {
 		return nil, err
 	}
-	bin, err := config.Resolve(settings.Serial, "ODFR5_serial")
+	bin, err := config.Resolve(settings.Serial, "ODFR_serial")
 	if err != nil {
 		return nil, err
 	}

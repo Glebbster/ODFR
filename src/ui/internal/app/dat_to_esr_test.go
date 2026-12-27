@@ -249,7 +249,7 @@ func TestRealSolverPromoteDatToEsrZeroNoise(t *testing.T) {
 	if solvers == "" {
 		t.Skip("set ODFR_UI_TEST_SOLVERS to run real solver integration")
 	}
-	name := "ODFR5_serial"
+	name := "ODFR_serial"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}

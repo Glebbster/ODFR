@@ -62,9 +62,9 @@ describe('runMachine finite state machine', () => {
     expect(isRunBusy(store().phase)).toBe(true);
 
     // Runner started
-    store().onStarted(['ODFR5_serial.exe', 'namODFR.nam']);
+    store().onStarted(['ODFR_serial.exe', 'namODFR.nam']);
     expect(store().phase).toBe('running');
-    expect(store().logs).toEqual([{ line: 'ODFR5_serial.exe namODFR.nam', stream: '' }]);
+    expect(store().logs).toEqual([{ line: 'ODFR_serial.exe namODFR.nam', stream: '' }]);
 
     // Graceful stop requested
     store().beginStopping();
@@ -308,7 +308,7 @@ describe('runMachine finite state machine', () => {
     // Before jobId is bound: matching label accepted, different background label ignored
     expect(matchesForegroundEvent(store(), 'id-b', 'job-b', 'started')).toBe(false);
     expect(matchesForegroundEvent(store(), 'id-a', 'job-a', 'started')).toBe(true);
-    store().onStarted(['ODFR5_serial.exe'], 'id-a');
+    store().onStarted(['ODFR_serial.exe'], 'id-a');
     expect(store().activeJobId).toBe('id-a');
     expect(store().phase).toBe('running');
 

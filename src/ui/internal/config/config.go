@@ -103,36 +103,53 @@ func AtomicWrite(path string, data []byte, mode os.FileMode) error {
 	return replaceFile(file.Name(), path)
 }
 
-// Resolve finds an explicitly configured executable or searches beside the
-// launcher (including macOS bundle resources) and then on PATH.
+// Resolve respects explicit paths (including missing paths) before looking for
+// bundled solvers. Never silently run another binary when a user pinned one.
 func Resolve(configured, base string) (string, error) {
-	name := configured
-	if name == "" {
-		name = base
-		executable, err := os.Executable()
-		if err == nil {
+	executable, _ := os.Executable()
+	return resolveAt(configured, base, executable)
+}
+
+func resolveAt(configured, base, executable string) (string, error) {
+	names := []string{base}
+	if configured != "" {
+		if strings.ContainsAny(configured, "/\\") {
+			absolute, err := filepath.Abs(configured)
+			if err != nil {
+				return "", err
+			}
+			configured = absolute
+		}
+		names = []string{configured}
+	} else {
+		switch base {
+		case "ODFR_serial", "ODFR_mpi":
+			names = append(names, strings.Replace(base, "ODFR_", "ODFR5_", 1))
+		}
+		if executable != "" {
 			dir := filepath.Dir(executable)
-			for _, location := range []string{dir, filepath.Join(dir, "..", "Resources")} {
-				candidate := filepath.Join(location, name)
-				if runtime.GOOS == "windows" && filepath.Ext(candidate) == "" {
-					candidate += ".exe"
-				}
-				if path, err := exec.LookPath(candidate); err == nil {
-					return path, nil
+			for _, name := range names {
+				for _, location := range []string{dir, filepath.Join(dir, "..", "Resources")} {
+					candidate := filepath.Join(location, name)
+					if runtime.GOOS == "windows" && filepath.Ext(candidate) == "" {
+						candidate += ".exe"
+					}
+					if path, err := exec.LookPath(candidate); err == nil {
+						return path, nil
+					}
 				}
 			}
 		}
 	}
-	if configured != "" && strings.ContainsAny(configured, `/\`) {
-		absolute, err := filepath.Abs(configured)
-		if err != nil {
-			return "", err
+	var first error
+	for _, name := range names {
+		path, err := exec.LookPath(name)
+		if err == nil {
+			return filepath.Abs(path)
 		}
-		name = absolute
+		if first == nil {
+			first = fmt.Errorf("find %s: %w", name, err)
+		}
 	}
-	path, err := exec.LookPath(name)
-	if err != nil {
-		return "", fmt.Errorf("find %s: %w", name, err)
-	}
-	return filepath.Abs(path)
+	return "", first
 }

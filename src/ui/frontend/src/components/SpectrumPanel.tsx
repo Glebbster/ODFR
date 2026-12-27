@@ -1,3 +1,4 @@
+import { solverNote } from '../solverNote';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Copy, Info, RotateCcw, ScanSearch, Terminal, TrendingDown, X } from 'lucide-react';
 import { OdfrLogo } from './OdfrLogo';
@@ -222,6 +223,7 @@ export function SpectrumPanel({
   } | null>(null);
   const live = fromStep(step, spectrum);
   const metrics = live ?? data?.finish ?? data?.start;
+  const note = solverNote(metrics?.metadata?.solver_mode, metrics?.metadata?.fit_status, language);
   const experimental = data?.experiment ?? live ?? data?.finish ?? data?.start;
   const c = compareStrings[language] ?? compareStrings.ru;
   const u = uiStrings[language] ?? uiStrings.ru;
@@ -1305,7 +1307,7 @@ export function SpectrumPanel({
       />
       {step && <Metric name={t.iteration} value={String(step.iteration)} title={step.evaluations > 0 ? `${t.evaluations} ${step.evaluations}` : undefined} />}
     </div>
-    {typeof metrics?.metadata?.fit_status === 'string' && <p className="solver-note">{t.mode} · {metrics.metadata.fit_status}</p>}
+    {note && <p className="solver-note">{t.mode} · {note}</p>}
     <div className="spectrum-plot">
       <div
         ref={plotElement}

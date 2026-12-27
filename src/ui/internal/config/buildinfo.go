@@ -13,7 +13,7 @@ import (
 // Build metadata injected via -ldflags at build time; when left empty,
 // CollectBuildInfo falls back to Go's embedded VCS build settings.
 var (
-	BuildVersion = "0.5.0"
+	BuildVersion = "5.2.0"
 	BuildCommit  = ""
 	BuildDate    = ""
 )
@@ -138,7 +138,7 @@ func CollectBuildInfo(serialOverride, mpiOverride string) BuildInfo {
 		BuildDate:   buildDate,
 		GoVersion:   runtime.Version(),
 		App:         appBin,
-		Serial:      resolveAndInspect(serialOverride, "ODFR5_serial"),
-		MPI:         resolveAndInspect(mpiOverride, "ODFR5_mpi"),
+		Serial:      resolveAndInspect(serialOverride, "ODFR_serial"),
+		MPI:         resolveAndInspect(mpiOverride, "ODFR_mpi"),
 	}
 }

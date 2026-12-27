@@ -407,7 +407,7 @@ func (m *Manager) runNative(ctx context.Context, active *activeRun, files runFil
 			info, err := os.Stat(output.path)
 			if err != nil || !info.Mode().IsRegular() || info.Size() == 0 ||
 				(output.before != nil && info.ModTime().Equal(output.before.ModTime()) && info.Size() == output.before.Size()) {
-				return code, fmt.Errorf("ODFR5 did not write %s. See the run log", output.path)
+				return code, fmt.Errorf("ODFR did not write %s. See the run log", output.path)
 			}
 		}
 	}

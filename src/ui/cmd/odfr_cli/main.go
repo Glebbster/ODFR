@@ -15,7 +15,7 @@ import (
 	"odfr-ui/internal/runner"
 )
 
-const usage = "Usage: odfr5 [workdir] [--mpi N] [--nam file.nam] [--steps] [--bin path] [--version]"
+const usage = "Usage: ODFR_cli [workdir] [--mpi N] [--nam file.nam] [--steps] [--bin path] [--version]"
 
 var (
 	errHelp    = errors.New("help requested")
@@ -88,9 +88,9 @@ func run(args []string, out, errOut io.Writer) int {
 	if errors.Is(err, errVersion) {
 		info := config.CollectBuildInfo("", "")
 		if info.Commit != "" {
-			fmt.Fprintf(out, "odfr5 %s (%s)\n", info.Version, info.Commit)
+			fmt.Fprintf(out, "ODFR_cli %s (%s)\n", info.Version, info.Commit)
 		} else {
-			fmt.Fprintf(out, "odfr5 %s\n", info.Version)
+			fmt.Fprintf(out, "ODFR_cli %s\n", info.Version)
 		}
 		return 0
 	}

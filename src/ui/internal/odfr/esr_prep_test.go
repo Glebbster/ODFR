@@ -231,7 +231,7 @@ func TestPreprocessSpectrumEdgeCasesAndWarnings(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		wantWarn := []string{"В спектре 4100 точек (> 4096): решатель ODFR5 проредит сетку при чтении"}
+		wantWarn := []string{"В спектре 4100 точек (> 4096): решатель ODFR проредит сетку при чтении"}
 		if !slices.Equal(res.Warnings, wantWarn) {
 			t.Fatalf("warnings = %v, want %v", res.Warnings, wantWarn)
 		}

@@ -249,7 +249,7 @@ export function App() {
     <footer className="status-bar">
       <span className="status-label"><span data-state={status} className="status-dot" />{busy ? t.busy : t[status]}</span>
       <ActiveJobsPill jobs={activeJobs} onStopJob={(id, force) => void controller.stopJob(id, force)} t={t} u={u} />
-      <span className="status-file mono" title={draft?.dir}>{draft?.dir ?? 'ODFR5'}</span>
+      <span className="status-file mono" title={draft?.dir}>{draft?.dir ?? 'ODFR'}</span>
       {wb.nam && <span className="status-file mono" title={wb.nam.path}>{wb.nam.path.split(/[\\/]/).at(-1)}</span>}
       {saved?.activeManaged && saved.activeLabel && <span className="status-modeling mono" data-testid="status-modeling">runs/{saved.activeLabel}</span>}
       {notice && <span className="status-notice">{notice}</span>}

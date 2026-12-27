@@ -175,6 +175,7 @@ export function WorkspaceTab({
         </header>
         {data.activeManaged && <p className="muted">{modelingStrings[language].sharedNam}</p>}
         <div className="job-list">
+          {!!status.files?.some((file) => file.role === 'weight') && <p className="weights-row"><strong>{t.scanWeights}</strong>{status.files.filter((file) => file.role === 'weight').map((file) => <code key={file.path}>{file.path}</code>)}</p>}
           {data.nam.tasks.map((task, taskIndex) => {
             const files = status.files?.filter((file) => file.task === taskIndex + 1) ?? [];
             const fileLabel = (role: FileRole) => t[role];
@@ -211,7 +212,7 @@ export function WorkspaceTab({
               </tr>;
             }
             return <section className="job" key={taskIndex}>
-              <h3>{t.task} {taskIndex + 1}</h3>
+              <h3>{t.task} {taskIndex + 1}{task.spectra.length > 1 && <span className="muted"> · {t.seriesView} ({task.spectra.length})</span>}</h3>
               <div className="workspace-table-scroll"><table className="workspace-table">
                 <thead><tr><th scope="col">{t.file}</th><th scope="col">{t.path}</th><th scope="col">{t.status}</th><th scope="col" /></tr></thead>
                 <tbody>
@@ -233,7 +234,6 @@ export function WorkspaceTab({
             </section>;
           })}
         </div>
-        {!!status.files?.some((file) => file.role === 'weight') && <p className="weights-row"><strong>{t.scanWeights}</strong>{status.files.filter((file) => file.role === 'weight').map((file) => <code key={file.path}>{file.path}</code>)}</p>}
         <footer>
           {!data.activeManaged && !hasAllOutputPaths(data.nam) && <button className="button subtle" disabled={busy}
             onClick={() => edit((nam) => fillMissingOutputPaths(nam, data.dir))}>{t.fillOutputs}</button>}
