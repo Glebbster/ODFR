@@ -6,11 +6,11 @@ all: serial
 
 serial:
 	cmake $(CMAKE_COMMON) -DODFR4_BUILD_SERIAL=ON -DODFR4_BUILD_MPI=OFF
-	cmake --build "$(BUILD_DIR)" --parallel --target ODFR4_3_serial
+	cmake --build "$(BUILD_DIR)" --parallel --target ODFR_serial
 
 mpi:
 	cmake $(CMAKE_COMMON) -DODFR4_BUILD_SERIAL=ON -DODFR4_BUILD_MPI=ON
-	cmake --build "$(BUILD_DIR)" --parallel --target ODFR4_3_mpi
+	cmake --build "$(BUILD_DIR)" --parallel --target ODFR_mpi
 
 test-serial: serial
 	ctest --test-dir "$(BUILD_DIR)" -L serial --output-on-failure

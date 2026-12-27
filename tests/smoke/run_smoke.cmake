@@ -65,7 +65,7 @@ set(expected_version_line "ODFR5 version ${ODFR4_EXPECTED_VERSION}")
 string(FIND "${history_text}" "${expected_version_line}" version_position)
 if(version_position EQUAL -1)
   message(FATAL_ERROR
-    "Expected ODFR4 version was not written to history: ${ODFR4_EXPECTED_VERSION}"
+    "Expected ODFR5 version was not written to history: ${ODFR4_EXPECTED_VERSION}"
   )
 endif()
 if(NOT report_text MATCHES "Weights OK")
