@@ -90,7 +90,10 @@ func TestPromoteDatToEsrNamedStartAndRefresh(t *testing.T) {
 	if before.Revision == promoted.Workspace.Revision || actual[0].SpecIn != "first.esr" || actual[1].SpecIn != req.NewFilename {
 		t.Fatalf("snapshot did not refresh the selected input: %+v", actual)
 	}
-	if promoted.Filename != filepath.Join(dir, req.NewFilename) || promoted.Backup != "" || promoted.Seed != "9223372036854775807" {
+	// Windows may expose the temporary directory through a short path while
+	// the promoted file uses the resolved directory name.
+	if !samePath(filepath.Dir(promoted.Filename), dir) || filepath.Base(promoted.Filename) != req.NewFilename ||
+		promoted.Backup != "" || promoted.Seed != "9223372036854775807" {
 		t.Fatalf("incorrect promotion result: %+v", promoted)
 	}
 	truth := promotionRead(t, dir, "example test_truth.par")
@@ -126,7 +129,8 @@ func TestPromoteDatToEsrNamedFinishBackupAndOriginalFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.Seed == "0" || !strings.HasPrefix(result.Backup, filepath.Join(dir, "second.esr.bak.")) {
+	if result.Seed == "0" || !samePath(filepath.Dir(result.Backup), dir) ||
+		!strings.HasPrefix(filepath.Base(result.Backup), "second.esr.bak.") {
 		t.Fatalf("expected generated seed and timestamped backup: %+v", result)
 	}
 	if !bytes.Equal(promotionRead(t, dir, result.Backup), original) ||
