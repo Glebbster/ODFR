@@ -2,14 +2,17 @@
 
 [Русский](CHANGELOG_RU.md)
 
-## Unreleased
+## 5.2.0
 
-- NL2SOL reuses local orientation spectra between evaluations of the same fit. When only Gaussian broadening or field shift changes, it reuses the completed CSCG coefficients and recalculates the line shape. [Cache modes](docs/ORIENTATION_CACHE.md)
+- Introduce the ODFR desktop app and CLI. Keep legacy solver discovery, DAT headers and saved views.
+- Support four sites in the standard build. Preserve local fit bases and correct FFT and amplitude handling.
+- Separate Legacy examples from Studies and ship calculated spectra for three membrane series.
+- NL2SOL reuses local orientation spectra between evaluations of the same fit. When only Gaussian broadening or field shift changes, it reuses the completed CSCG coefficients and recalculates the line shape. [Cache modes](ORIENTATION_CACHE.md)
 
 ## 5.1.0
 
-- Reuse eligible local orientation spectra within a single model evaluation, before applying macroscopic ODF weights. This reduces repeated work in one-shot calculations and NL2SOL. MINPACK retains its existing explicit Jacobian calculation. See [cache modes](docs/ORIENTATION_CACHE.md).
-- Use only completed CSCG steps in the continued fraction. Handle one completed step directly and report a failure before writing spectra if no step completed. This removes a dependence on coefficients left by earlier jobs and can change the numerical trajectory of a fit. See [CSCG checks](docs/CSCG.md).
+- Reuse eligible local orientation spectra within a single model evaluation, before applying macroscopic ODF weights. This reduces repeated work in one-shot calculations and NL2SOL. MINPACK retains its existing explicit Jacobian calculation. See [cache modes](ORIENTATION_CACHE.md).
+- Use only completed CSCG steps in the continued fraction. Handle one completed step directly and report a failure before writing spectra if no step completed. This removes a dependence on coefficients left by earlier jobs and can change the numerical trajectory of a fit. See [CSCG checks](CSCG.md).
 - Read and write long quoted paths in `namODFR.nam` across EPR parameters, spectra and ODF files. The parser allows up to 4096 characters per path. The operating system and filesystem also impose their own limits.
 - Extend the automated serial and MPI regressions for multi-job execution, output paths, the orientation cache and CSCG. The optional `ODFR4_TEST_STABILITY` setting adds ten-job checks.
 - Retain the public `ODFR5_serial` and `ODFR5_mpi` executable names and opt-in NL2SOL step recording (`ODFR_OPTIMIZATION_STEPS=1`).
@@ -37,4 +40,4 @@ First standalone release of the ODFR version maintained in `Glebbster/Projects/m
 
 No robust-covariance prototype or reverted direct-ODF experiment from other branches is included. The current scientific source was imported from main; release preparation changes version/build identity, the recording default (off), documentation and packaging. Windows validation: all five CTest cases passed.
 
-- **Weight editor:** `tools/Weights.py` creates regional point weights; [usage](tools/README.md). Its Tkinter interface uses the portable TkAgg backend.
+- **Weight editor:** `tools/Weights.py` creates regional point weights; [usage](../tools/README.md). Its Tkinter interface uses the portable TkAgg backend.

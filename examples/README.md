@@ -1,9 +1,8 @@
-# ODFR examples / Примеры ODFR
+# ODFR examples
 
-`ODFR_Tests/` contains the user-supplied ten datasets: `F16nr`, `F322-21br`, `F93-7r`, `k18-6c`, `k18p-1d`, and `sampl1`–`sampl5`. All 456 included files retain their original bytes, including parameter files, spectra, weights and historical outputs. [`manifest.json`](manifest.json) records sizes and SHA-256 hashes.
+Copy one sample folder before running a calculation. Open the copy containing `namODFR.nam`.
 
-Excluded: `.DS_Store`, the old `odfr4_3.exe`, and five old macOS `ODFR4_3_weights` executables. Use the new release executables. Original directories were not edited.
+- [Studies · Orientational order in graphene oxide membranes](Studies/GO-Membranes-Orientational-Order/) includes three 14-angle series with ODFR 5.2.0 results.
+- [Legacy](Legacy/) preserves the ten original examples and their historical outputs. Start with [sampl1](Legacy/sampl1/) for a single-spectrum fit. The [manifest](Legacy/manifest.json) records SHA-256 hashes for all 456 files.
 
-Copy a dataset to a separate calculation directory and inspect its `namODFR.nam` before running. Supplied `history` and result files are historical examples, not newly generated ODFR 5 reference outputs. Long example fits are not part of CTest; release checks use the isolated fixtures under `tests/`.
-
-По-русски: сохранены десять переданных наборов и точные байты 456 файлов. Исключены служебный `.DS_Store` и старые программы Windows/macOS; используйте новые бинарники релиза. Перед запуском копируйте пример в отдельную папку и проверьте `namODFR.nam`. Старые результаты сохранены как исторические, а не как заново проверенные эталоны ODFR 5.
+Перед запуском скопируйте папку образца с `namODFR.nam`. В Studies находятся три угловые серии с расчётами ODFR 5.2.0. В Legacy сохранены десять исходных примеров с историческими результатами.
