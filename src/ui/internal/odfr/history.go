@@ -137,8 +137,14 @@ func isNL2Status(line string) bool {
 	switch line {
 	case "X-convergence.", "Relative function convergence.", "X- and relative function convergence.",
 		"Absolute function convergence.", "Singular convergence.", "False convergence.",
-		"Function evaluation limit.", "Iteration limit.", "Stopx.":
+		"Function evaluation limit.", "Iteration limit.", "Stopx.",
+		"Bad parameters to ASSESS.", "J could not be computed.", "Initial sum of squares overflows.":
 		return true
+	}
+	// ITSMRY prints an out-of-range return code with Fortran (a,i5).
+	if raw, ok := strings.CutPrefix(line, "IV(1) = "); ok && len(raw) == 5 {
+		code, err := strconv.Atoi(strings.TrimSpace(raw))
+		return err == nil && (code < 2 || code > 15) && raw == fmt.Sprintf("%5d", code)
 	}
 	return false
 }

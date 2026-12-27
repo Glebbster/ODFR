@@ -29,10 +29,22 @@ func TestDatSolverMode(t *testing.T) {
 func TestNL2TerminalStatusStaysInItsReport(t *testing.T) {
 	report := "\n Final loss reporting:\n SSE_W= 1.0 SSE_UNW= 1.2\n N_TOTAL= 1024 NPRM= 2 DOF= 1022\n CPU time: 0.1\n"
 	first := " Simulation   1:\n False convergence." + report
-	for _, last := range []string{"", "X-convergence.", "False convergence.", "Iteration limit."} {
+	for _, last := range []string{
+		"", "X-convergence.", "False convergence.", "Iteration limit.",
+		"Bad parameters to ASSESS.", "J could not be computed.", "Initial sum of squares overflows.",
+		"IV(1) =    16", "IV(1) =    -1",
+	} {
 		r := ParseHistoryReport([]byte(first + " Simulation   2:\n " + last + report))
 		if r == nil || r.NL2Status != last {
 			t.Fatalf("expected %q, got %+v", last, r)
+		}
+	}
+}
+
+func TestNL2IgnoresUnrelatedIVLines(t *testing.T) {
+	for _, line := range []string{"IV(1) =     2", "IV(1) =    15", "IV(1) = ****", "IV(1) = 16 in example", "IV(1) = 16.5"} {
+		if isNL2Status(line) {
+			t.Errorf("unexpected terminal status %q", line)
 		}
 	}
 }

@@ -245,6 +245,7 @@ func TestRunSummaryRequiresMatchingHistoryForNL2Status(t *testing.T) {
 		{nl2, strings.Replace(journal, "test.dat", "other.dat", 1), "nl2sno", ""},
 		{nl2, strings.Replace(journal, "SSE_UNW= 2", "SSE_UNW= 3", 1), "nl2sno", ""},
 		{nl2, journal, "nl2sno", "False convergence."},
+		{nl2, strings.Replace(journal, "False convergence.", "J could not be computed.", 1), "nl2sno", "J could not be computed."},
 	} {
 		makeFile(t, dir, "test.dat", header+tc.line+loss)
 		makeFile(t, dir, "history", tc.history)
