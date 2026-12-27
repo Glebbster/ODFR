@@ -1,6 +1,7 @@
 """Package a clean ODFR revision and four Windows binaries without a staging tree."""
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import subprocess
 import zipfile
@@ -15,7 +16,7 @@ def git(*args):
 
 
 def package(binary_dir, output):
-    if git("status", "--porcelain"):
+    if git("diff", "--name-only", "HEAD") or git("ls-files", "--others", "--exclude-standard"):
         raise SystemExit("Package from a clean Git working tree.")
     version = (ROOT / "VERSION").read_text().strip()
     prefix = f"ODFR-{version}"
@@ -28,6 +29,15 @@ def package(binary_dir, output):
     for name in BINARIES:
         if not (binary_dir / name).is_file():
             raise SystemExit(f"Missing {name}")
+    # Validate both string fields used by Windows Explorer for all four programs.
+    subprocess.run([
+        "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+        "$ErrorActionPreference='Stop'; "
+        "$version=(Get-Content -LiteralPath $env:ODFR_RELEASE_VERSION -Raw).Trim(); "
+        "foreach ($file in 'ODFR.exe','ODFR_cli.exe','ODFR_serial.exe','ODFR_mpi.exe') { "
+        "$info=(Get-Item -LiteralPath $file).VersionInfo; "
+        "if ($info.ProductVersion -ne $version -or $info.FileVersion -ne $version) { throw $file } }",
+    ], cwd=binary_dir, env=dict(os.environ, ODFR_RELEASE_VERSION=str(ROOT / "VERSION")), check=True)
     banner = subprocess.check_output([binary_dir / "ODFR_cli.exe", "--version"], text=True)
     if banner.split()[:2] != ["ODFR_cli", version]:
         raise SystemExit(f"Unexpected CLI version: {banner}")

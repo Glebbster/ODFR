@@ -14,3 +14,6 @@ Makefile text eol=lf
 # Keep spectral inputs and results byte-for-byte, including NAM line endings.
 examples/Studies/*/*/** -text
 examples/Legacy/*/** -text
+
+# Wails regenerates these files with LF on Windows.
+src/ui/frontend/wailsjs/runtime/** text eol=lf

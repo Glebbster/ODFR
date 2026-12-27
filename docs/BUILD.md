@@ -63,6 +63,14 @@ mpiexec -n 2 "$bin/ODFR_mpi.exe"
 Pop-Location
 ~~~
 
+## Packaging
+
+After building all four executables in a clean checkout, create the Windows and source archives with SHA256SUMS in a new directory.
+
+~~~powershell
+python platforms/windows/package.py out/windows/bin out/packages
+~~~
+
 ## Updating scripts
 
 | Earlier name | Windows 5.2.0 |

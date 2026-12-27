@@ -63,6 +63,14 @@ mpiexec -n 2 "$bin/ODFR_mpi.exe"
 Pop-Location
 ~~~
 
+## Упаковка
+
+Из чистой рабочей копии после сборки четырёх EXE создайте архивы Windows и исходников с файлом SHA256SUMS в отдельной пустой папке.
+
+~~~powershell
+python platforms/windows/package.py out/windows/bin out/packages
+~~~
+
 ## Обновление скриптов
 
 | Прежнее имя | Windows 5.2.0 |
