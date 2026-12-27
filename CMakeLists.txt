@@ -135,6 +135,10 @@ endif()
 include(CTest)
 option(ODFR4_TEST_STABILITY "Enable the ten-job stability scenarios" OFF)
 if(BUILD_TESTING)
+  add_executable(check_realft tests/check_realft.f90 src/REALFT.f src/gconvl.f)
+  odfr4_configure_target(check_realft)
+  add_test(NAME check_realft COMMAND check_realft)
+
   add_executable(cscg_completed_steps
     tests/cscg/completed_steps.for
     src/cscg.f src/cgltrimy.f src/cfs.f src/scmvm.f
@@ -161,7 +165,23 @@ if(BUILD_TESTING)
     set_tests_properties(optimization_steps_observer PROPERTIES TIMEOUT 60)
 
     function(odfr4_add_user_tests suffix mode)
-      set(scenarios batch output_paths long_paths empty_cg)
+      foreach(check IN ITEMS axial_sites site_limit)
+        set(test_name "${check}_${suffix}")
+        add_test(NAME "${test_name}"
+          COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_${check}.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke/input"
+            "${CMAKE_CURRENT_BINARY_DIR}/tests/user"
+            ${ARGN}
+        )
+        set_tests_properties("${test_name}" PROPERTIES
+          LABELS "user;regression;${mode}" TIMEOUT 180)
+        if(mode STREQUAL "mpi")
+          set_tests_properties("${test_name}" PROPERTIES PROCESSORS 2)
+        endif()
+      endforeach()
+
+      set(scenarios batch output_paths long_paths empty_cg zero_content)
       if(ODFR4_TEST_STABILITY)
         list(APPEND scenarios series)
       endif()

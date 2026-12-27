@@ -29,7 +29,7 @@ c
         common /iflvar/iflvar(NFPRM,MXSITE,MXSPC),filenprm(MXSPC)
 c
       	 Logical FileErr,lpr
-         logical axiala,axialg,axialw,axialr
+      logical axial_agw(MXSITE), axial_d(MXSITE)
 c      	 
          common /control/Kcontrol
 c
@@ -69,6 +69,8 @@ c
       FileErr=.FALSE.
       ierr=0
       ISTRING=0
+c  Unused flags (e.g. absent additional nuclei) must not leak between jobs.
+      iflvar(:,:,jfile)=0
       OPEN ( UNIT=1,FILE=NAME,IOSTAT=ICON,status='old')
       if (ICON.NE.0) then
          if (mpi_rank.eq.0) OPEN ( UNIT=2,FILE='history',
@@ -103,18 +105,17 @@ c
 c	             	       
          ISTRING=ISTRING+1
          READ(1,*,ERR=36,IOSTAT=ICON) filenprm(jfile),nnsite(jfile)
-                 if ((jfile.eq.1).and.(nnsite(1).gt.MXSITE)) then
-                  if (mpi_rank.eq.0) OPEN ( UNIT=2,FILE='history',
-     #                                      POSITION='APPEND')
-                  if (mpi_rank.eq.0) WRITE (2,*)
-     #                   ' Number of sites ',nnsite(1),
-     #                   'exceeds MXSITE= ', MXSITE
-                  if (mpi_rank.eq.0) WRITE (*,*)
-     #                   ' Number of sites ',nnsite(1),
-     #                   'exceeds MXSITE= ', MXSITE
-                  if (mpi_rank.eq.0) CLOSE ( UNIT=2)
-                  goto 37
-                endif          	       
+c  Check every PAR before reading even the first site. Inherited
+c  parameters are copied only after the entire file has been read.
+         if (nnsite(jfile).gt.MXSITE) then
+            call site_error('Number of sites',nnsite(jfile),
+     #                      'exceeds MXSITE=',MXSITE)
+            goto 37
+         else if (nnsite(jfile).lt.1) then
+            call site_error('Invalid number of sites',nnsite(jfile),
+     #                      'minimum is',1)
+            goto 37
+         endif
          nprm=nprm+filenprm(jfile)
          ISTRING=ISTRING+1
      	   READ(1,*,ERR=36,IOSTAT=ICON) iparms(INFLD,1,jfile),ntemp
@@ -162,6 +163,12 @@ c  loop over sites
          else
            ISTRING=ISTRING+1
      	     READ(1,*,ERR=36,IOSTAT=ICON) iparms(IItypeSite,js,jfile)
+c  lfun allocates storage in site order. A parent must already exist.
+           if (iparms(IItypeSite,js,jfile).ge.js) then
+              call site_error('Invalid parent site',
+     #             iparms(IItypeSite,js,jfile),'maximum is',js-1)
+              goto 37
+           endif
 c  the parameters common for all sites:
            iparms(INFLD,js,jfile)=iparms(INFLD,1,jfile)
            fparms(IB0,js,jfile)=fparms(IB0,1,jfile)
@@ -254,27 +261,18 @@ c
      	  fparms(IWXX,js,jfile)=dabs(fparms(IWXX,js,jfile)) 
      	  fparms(IWYY,js,jfile)=dabs(fparms(IWYY,js,jfile)) 
      	  fparms(IWZZ,js,jfile)=dabs(fparms(IWZZ,js,jfile)) 
-        axialw = (((fparms(IWXX,js,jfile).eq.fparms(IWYY,js,jfile)).and.
-     #         ((iflvar(IWXX,js,jfile)+iflvar(IWYY,js,jfile)).eq.0)).or.
-     #  ((iflvar(IWYY,js,jfile).eq.4).or.(iflvar(IWYY,js,jfile).eq.5))) 
 c
         ISTRING=ISTRING+1
      	  READ(1,*,ERR=36,IOSTAT=ICON) 
      &     fparms(IGXX,js,jfile),iflvar(IGXX,js,jfile),
      &     fparms(IGYY,js,jfile),iflvar(IGYY,js,jfile), 
      &     fparms(IGZZ,js,jfile),iflvar(IGZZ,js,jfile) 
-        axialg = (((fparms(IGXX,js,jfile).eq.fparms(IGYY,js,jfile)).and.
-     #         ((iflvar(IGXX,js,jfile)+iflvar(IGYY,js,jfile)).eq.0)).or.
-     #  ((iflvar(IGYY,js,jfile).eq.4).or.(iflvar(IGYY,js,jfile).eq.5))) 
 c
         ISTRING=ISTRING+1
      	  READ(1,*,ERR=36,IOSTAT=ICON) 
      &     fparms(IAXX,js,jfile),iflvar(IAXX,js,jfile),
      &     fparms(IAYY,js,jfile),iflvar(IAYY,js,jfile), 	   
      &     fparms(IAZZ,js,jfile),iflvar(IAZZ,js,jfile) 
-        axiala = (((fparms(IAXX,js,jfile).eq.fparms(IAYY,js,jfile)).and.
-     #         ((iflvar(IAXX,js,jfile)+iflvar(IAYY,js,jfile)).eq.0)).or.
-     #  ((iflvar(IAYY,js,jfile).eq.4).or.(iflvar(IAYY,js,jfile).eq.5))) 
 c
         ISTRING=ISTRING+1
      	  READ(1,*,ERR=36,IOSTAT=ICON) 
@@ -286,9 +284,11 @@ c
      &     fparms(IDX,js,jfile),iflvar(IDX,js,jfile),
      &     fparms(IDY,js,jfile),iflvar(IDY,js,jfile), 	   
      &     fparms(IDZ,js,jfile),iflvar(IDZ,js,jfile)
-        axialr = (((fparms(IDX,js,jfile).eq.fparms(IDY,js,jfile)).and.
-     #         ((iflvar(IDX,js,jfile)+iflvar(IDY,js,jfile)).eq.0)).or.
-     #  ((iflvar(IDY,js,jfile).eq.4).or.(iflvar(IDY,js,jfile).eq.5))) 
+c  Basis selection runs after the entire PAR has been read.
+        axial_agw(js) = axial_xy(js,IAXX,IAYY) .and.
+     #                  axial_xy(js,IGXX,IGYY) .and.
+     #                  axial_xy(js,IWXX,IWYY)
+        axial_d(js) = axial_xy(js,IDX,IDY)
       	       	  
         ISTRING=ISTRING+1
      	  READ(1,*,ERR=36,IOSTAT=ICON) 
@@ -403,6 +403,9 @@ c  the same parameters for all sites:
 c  the case of sites which differs by additional HFI only:
            if (iparms(IItypeSite,js,jfile).gt.0) then
               nInSite=iparms(IItypeSite,js,jfile)          
+c  Inherit the parent's symmetry before clearing the child's flags.
+              axial_agw(js)=axial_agw(nInSite)
+              axial_d(js)=axial_d(nInSite)
               do jpar=1,IIDERV   !1,17
                 iparms(jpar,js,jfile)=iparms(jpar,nInSite,jfile)
               enddo  !jpar
@@ -578,9 +581,7 @@ c----------------------------------------------------------------------
         end if
 c
         iparms(Ikband,js,jfile)=iparms(Ikptmx,js,jfile)*2
-cAXV nonaxial:
-cAXV       if (axialr) 
-        if (.not.axialr) 
+        if (.not.axial_d(js))
      #    iparms(Ikband,js,jfile)=iparms(Ikband,js,jfile)+2
 c----------------------------------------------------------------------
 c  Determine basis set using rules in M,I,I,M & F
@@ -599,7 +600,7 @@ c   (1) there is no magnetic or diffusion tilt (kdelta.eq.2)
 c   (2) magnetic tensors are axial
 c   (3) potential is axial (no K terms in potential)
 c----------------------------------------------------------------------
-        if (axiala .and. axialg .and. axialw .and.
+        if (axial_agw(js) .and.
      #      (iparms(Ikdelta,js,jfile).eq.2).and.  
      #      (iparms(Ikptmx,js,jfile).eq.0)) then
            iparms(Ildelta,js,jfile)=2
@@ -743,18 +744,69 @@ cc  the parameters for second and other files is taken from the first one.
          ShiftExp(jfile)=ShiftExp(1)
          rmsn(jfile)=rmsn(1)
       endif  
+c  XPACK reads ratio parameters from both this spectrum and spectrum 1.
+      do js=1,nnsite(jfile)
+         do jpar=1,NFPRM
+            ntemp=iflvar(jpar,js,jfile)-90
+            if (ntemp.ge.1.and.ntemp.le.5) then
+               if (ntemp.gt.min(nnsite(jfile),nnsite(1))) then
+                  call site_error('Invalid ratio site',ntemp,
+     #                 'maximum is',min(nnsite(jfile),nnsite(1)))
+                  goto 37
+               endif
+            endif
+         enddo
+      enddo
       IF (FileErr) then
 	    goto 37
 	ELSE
           return
 	ENDIF
-37	FileErr=.true.
+37    FileErr=.true.
+      close(1)
       if (mpi_rank.eq.0) OPEN ( UNIT=2,FILE='history',
      #                           POSITION='APPEND')
       if (mpi_rank.eq.0) WRITE (2,*)  'FILE - ',trim(NAME),
      #                                'SHOULD BE IMPROVED'
       if (mpi_rank.eq.0) WRITE (*,*)  'FILE - ',trim(NAME),
      #                                'SHOULD BE IMPROVED'
-      if (mpi_rank.eq.0) CLOSE ( UNIT=2)
- 	 return
-  	 end
+c  The caller continues the batch and writes timing to history.
+      return
+
+      contains
+
+      subroutine site_error(label,value,reason,limit)
+      character(*), intent(in) :: label,reason
+      integer, intent(in) :: value,limit
+      if (mpi_rank.ne.0) return
+      open(2,file='history',position='append')
+      write(2,*) label,value,' ',reason,limit
+      write(*,*) label,value,' ',reason,limit
+      close(2)
+      end subroutine site_error
+
+c  XPACK links y to x for both shared and spectrum-specific flags.
+c  Equal but independently variable components require the full basis.
+      logical function axial_xy(site,ix,iy)
+      integer, intent(in) :: site,ix,iy
+      integer sx,sy
+      logical equal_xy
+c  The copy of shared parameters from spectrum 1 happens after basis
+c  selection. Use the same source here, including its variation flags.
+      sx=jfile
+      sy=jfile
+      if (iflvar(ix,site,jfile).lt.10) sx=1
+      if (iflvar(iy,site,jfile).lt.10) sy=1
+      equal_xy=fparms(ix,site,sx).eq.fparms(iy,site,sy)
+      select case (iflvar(iy,site,sy))
+      case (4,5,14,15)
+c  Direct calculation bypasses XPACK's parameter links.
+         axial_xy = (Kcontrol.ne.2.or.equal_xy).and.
+     #              (sy.eq.jfile.or.sx.eq.sy)
+      case (0)
+         axial_xy = iflvar(ix,site,sx).eq.0.and.equal_xy
+      case default
+         axial_xy = .false.
+      end select
+      end function axial_xy
+      end
