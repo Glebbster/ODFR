@@ -31,8 +31,8 @@ c
         i2=i1+1
         i3=n2p3-i2
         i4=i3+1
-        wrs=sngl(wr)
-        wis=sngl(wi)
+        wrs=wr
+        wis=wi
         h1r=c1*(dat(i1)+dat(i3))
         h1i=c1*(dat(i2)-dat(i4))
         h2r=-c2*(dat(i2)+dat(i4))
@@ -100,8 +100,8 @@ c
         do 13 m=1,mmax,2
           do 12 i=m,n,istep
             j=i+mmax
-            tempr=sngl(wr)*dat(j)-sngl(wi)*dat(j+1)
-            tempi=sngl(wr)*dat(j+1)+sngl(wi)*dat(j)
+            tempr=wr*dat(j)-wi*dat(j+1)
+            tempi=wr*dat(j+1)+wi*dat(j)
             dat(j)=dat(i)-tempr
             dat(j+1)=dat(i+1)-tempi
             dat(i)=dat(i)+tempr

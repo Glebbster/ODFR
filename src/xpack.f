@@ -614,9 +614,11 @@ c            fparms(IANGFI,js,jspec)=fparms(IANGFI,1,jspec)
 c            fparms(IANGKSI,js,jspec)=fparms(IANGKSI,1,jspec)
             fparms(ISPSHFT,js,jspec)=fparms(ISPSHFT,1,jspec)
 c the same content for additional sites 
-            if (ixx(JVAR).EQ.0)          
-     #       fparms(IAMPFAC,js,jspec)=fparms(IAMPFAC,1,jspec) 
-     #           *fparms(IAMPFAC,js,1)/fparms(IAMPFAC,1,1)
+            if (nspc.gt.1) then
+              if (ixx(JVAR).EQ.0)
+     #         fparms(IAMPFAC,js,jspec)=fparms(IAMPFAC,1,jspec)
+     #             *fparms(IAMPFAC,js,1)/fparms(IAMPFAC,1,1)
+            end if
 c  the case of sites which differs by additional HFI only:
             if (iparms(IItypeSite,js,jspec).gt.0) then
               nInSite=iparms(IItypeSite,js,jspec)          
