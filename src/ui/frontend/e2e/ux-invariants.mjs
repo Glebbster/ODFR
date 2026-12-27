@@ -827,7 +827,7 @@ async function listTreeRelative(rootDir, prefix = '') {
   return out.sort();
 }
 
-test('Invariant 8 (lc-fl, 14-spectrum series): Shared curves persist across angles & reload, physical zoom survives G -> g -> reload, and "Сбросить вид" restores defaults', { timeout: 240_000 }, async (t) => {
+test('Invariant 8 (lc-fl, 14-spectrum series): Shared curves persist across angles & reload, physical zoom survives G -> mT -> reload, and "Сбросить вид" restores defaults', { timeout: 240_000 }, async (t) => {
   const { page, errors, assertNoHorizontalOverflow, openFolder, waitFinished, done } = await setupBrowser(t, 1280, 800);
   const workDir = await fs.mkdtemp(path.join(artifacts, 'inv-lcfl-persist-'));
   await fs.cp(path.join(fixtures, 'lc-fl'), workDir, { recursive: true });

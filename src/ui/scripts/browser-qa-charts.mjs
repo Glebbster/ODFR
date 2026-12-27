@@ -180,12 +180,14 @@ async function fieldPixel(plot, field, axis) {
     if (!moduleUrl) throw new Error('The dev server must serve the ECharts module');
     const { getInstanceByDom } = await import(moduleUrl);
     const chart = getInstanceByDom(element);
-    const display = axis === 'g' ? 714.4773 * 9.422531 / field : axis === 'mt' ? field / 10 : field;
+    const display = axis === 'mt' ? field / 10 : field;
     const x = chart.convertToPixel({ xAxisIndex: 0 }, display);
     const box = element.getBoundingClientRect();
+    const bounds = chart.getModel().getComponent('xAxis').axis.scale.getExtent()
+      .map(value => value * (axis === 'mt' ? 10 : 1));
     const dataZoom = chart.getOption().dataZoom[0];
     return { x: box.x + x, y: box.y + 31, visible: chart.containPixel({ gridIndex: 0 }, [x, 31]),
-      zoom: dataZoom.end - dataZoom.start };
+      bounds, zoom: dataZoom.end - dataZoom.start };
   }, { field, axis });
 }
 
@@ -193,7 +195,7 @@ async function fields(select) {
   return (await select.locator('option').allTextContents()).map((option) => Number(option.split('·')[1]));
 }
 
-for (const [axis, label] of [['gauss', /^(Гс|G)$/], ['mt', /^(мТл|mT)$/], ['g', /^g$/]]) {
+for (const [axis, label] of [['gauss', /^(Гс|G)$/], ['mt', /^(мТл|mT)$/], ['roundtrip', /^(Гс|G)$/]]) {
   test(`a weight handle crosses its neighbors on the zoomed ${axis} axis`, async () => {
     const page = await browser.newPage({ viewport: resolution });
     const errors = collectErrors(page);
@@ -209,6 +211,23 @@ for (const [axis, label] of [['gauss', /^(Гс|G)$/], ['mt', /^(мТл|mT)$/], [
       await page.mouse.move(center.x, center.y + 48);
       await page.mouse.wheel(0, -112);
       await expectZoom(plot, axis);
+      if (axis === 'roundtrip') {
+        const controls = page.locator('.field-axis-control');
+        assert.equal(await controls.locator('button').count(), 2);
+        const zoomed = await fieldPixel(plot, 3360, 'gauss');
+        for (const [unit, name] of [['mt', /^(мТл|mT)$/], ['gauss', /^(Гс|G)$/]]) {
+          await controls.getByRole('button', { name }).click();
+          await controls.getByRole('button', { name, pressed: true }).waitFor();
+          let converted;
+          for (let attempt = 0; attempt < 30; attempt++) {
+            converted = await fieldPixel(plot, 3360, unit);
+            if (converted.visible && converted.bounds.every((v, i) => Math.abs(v - zoomed.bounds[i]) < 0.01)) break;
+            await page.waitForTimeout(50);
+          }
+          assert.ok(converted.visible && converted.bounds.every((v, i) => Math.abs(v - zoomed.bounds[i]) < 0.01),
+            'Field interval (G) after switching to ' + unit + ': ' + JSON.stringify({ zoomed, converted }));
+        }
+      }
       const from = await fieldPixel(plot, initial[1], axis);
       const to = await fieldPixel(plot, 3419, axis);
       assert.ok(from.visible && to.visible, 'Both the handle and destination are visible after zoom');
