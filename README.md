@@ -21,17 +21,15 @@ ODFR simulates and fits EPR spectra of spin probes, from individual measurements
 
 **[Download ODFR 5.2.0 for Windows x64 (ZIP)](https://github.com/Glebbster/ODFR/releases/download/v5.2.0/ODFR-5.2.0-windows-x64.zip)** · [Release notes](https://github.com/Glebbster/ODFR/releases/tag/v5.2.0)
 
-Extract the ZIP and run `bin/ODFR.exe`. The first launch uses English and the light theme. In **Workspace → Choose folder**, open a writable folder for your data.
+Extract the ZIP and run `bin/ODFR.exe`. In **Workspace**, click **Choose folder** and select a writable folder for your task.
+
+| Starting point | What to do |
+| --- | --- |
+| A single `.esr` file | Open the folder containing the spectrum and click **1 task (1 spectrum)**. In the builder, select **Starter .par** and choose a model. Click **Create workspace → Open modeling → Calculate**. |
+| An existing project with a `.nam` file | Open the project folder. Select the `.nam` under **Job file** and check that ODFR found all inputs. Click **Open modeling**, then **Calculate** or **Fit**. [HGO sample project](examples/Studies/HGO-Powder/) |
+| A numerical experiment without a measured spectrum | Open an empty folder and go to **Numerical experiment**. Set the model parameters and click **Calculate**. ODFR uses the same solver as in **Modeling**. You can add noise and click **Save as ESR**. |
 
 ODFR works directly on the files in your working folder. **Save** writes changes to disk. Choose **Modeling → New** for a separate set of parameters and results in `runs/<name>/`. The job file, spectrum and weights remain shared.
-
-| To start with… | What to do |
-| --- | --- |
-| A measured spectrum | Put one `.esr` in the folder or use **Import spectrum** for BES3T, CSV or TXT. Choose **1 task (1 spectrum) → Create workspace → Open modeling → Calculate**. |
-| A model without data | Open an empty folder. Under **Starter model project**, choose a model, enter the center field and click **Create starter project**. ODFR calculates the first spectrum. |
-| A numerical experiment | Open an empty folder. Choose **Numerical experiment → Calculate**. Adjust **Noise and baseline**, then choose **Save as ESR** to use the result for fitting. |
-
-Already have a `.nam` job? Open its folder, select the job and choose **Open modeling**. [HGO example files](examples/Studies/HGO-Powder/)
 
 ## Publications
 
