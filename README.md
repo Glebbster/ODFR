@@ -10,7 +10,7 @@
 
 ODFR simulates and fits EPR spectra of spin probes, from individual measurements to a joint fit of an angular series. It builds on [NLSL](https://doi.org/10.1006/jmra.1996.0113) from the Freed group and [ODFR 4.3](https://sourceforge.net/projects/odfr/) by A. Kh. Vorobiev.
 
-[Download](https://github.com/Glebbster/ODFR/releases) · [HGO fitting guide](docs/WORKFLOW.md) · [Original Manual](docs/ODF_manual4_3.pdf) · [Build from Source](docs/BUILD.md)
+[Download for Windows x64 (ZIP)](https://github.com/Glebbster/ODFR/releases/download/v5.2.0/ODFR-5.2.0-windows-x64.zip) · [HGO fitting guide](docs/WORKFLOW.md) · [Original Manual](docs/ODF_manual4_3.pdf) · [Build from Source](docs/BUILD.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/odfr-en-dark.png">
@@ -19,7 +19,9 @@ ODFR simulates and fits EPR spectra of spin probes, from individual measurements
 
 ## Getting Started
 
-Extract `ODFR-5.2.0-windows-x64.zip` and run `bin/ODFR.exe`. [Build from source](docs/BUILD.md) if the ZIP is unavailable. The first launch uses English and the light theme. In **Workspace → Choose folder**, open a writable folder for your data.
+**[Download ODFR 5.2.0 for Windows x64 (ZIP)](https://github.com/Glebbster/ODFR/releases/download/v5.2.0/ODFR-5.2.0-windows-x64.zip)** · [Release notes](https://github.com/Glebbster/ODFR/releases/tag/v5.2.0)
+
+Extract the ZIP and run `bin/ODFR.exe`. The first launch uses English and the light theme. In **Workspace → Choose folder**, open a writable folder for your data.
 
 ODFR works directly on the files in your working folder. **Save** writes changes to disk. Choose **Modeling → New** for a separate set of parameters and results in `runs/<name>/`. The job file, spectrum and weights remain shared.
 
