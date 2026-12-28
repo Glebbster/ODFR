@@ -60,7 +60,7 @@ def check(root, solver=None):
     for item in entries:
         assert digest(legacy / item["path"]) == item["sha256"], item["path"]
     study = root / "Studies/GO-Membranes-Orientational-Order"
-    for name in ("LC-FL", "LC-PR", "ISO-FL"):
+    for name in ("LC-FL", "LC-PR", "ISO-FL", "ISO-PR"):
         case = study / name
         validate(case)
         if solver:
