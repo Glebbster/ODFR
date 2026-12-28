@@ -10,7 +10,7 @@
 
 ODFR моделирует спектры ЭПР спиновых зондов и позволяет подгонять как отдельные спектры, так и целые угловые серии. В основе программы лежат [NLSL](https://doi.org/10.1006/jmra.1996.0113) группы Дж. Фрида и [ODFR 4.3](https://sourceforge.net/projects/odfr/) А. Х. Воробьёва.
 
-[Скачать](https://github.com/Glebbster/ODFR/releases) · [Подгонка спектра HGO](docs/WORKFLOW_RU.md) · [Оригинальное руководство](docs/ODF_manual4_3.pdf) · [Сборка из исходников](docs/BUILD_RU.md)
+[Скачать для Windows x64 (ZIP)](https://github.com/Glebbster/ODFR/releases/download/v5.2.0/ODFR-5.2.0-windows-x64.zip) · [Подгонка спектра HGO](docs/WORKFLOW_RU.md) · [Оригинальное руководство](docs/ODF_manual4_3.pdf) · [Сборка из исходников](docs/BUILD_RU.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/odfr-ru-dark.png">
@@ -19,7 +19,9 @@ ODFR моделирует спектры ЭПР спиновых зондов и
 
 ## Начало работы
 
-Распакуйте `ODFR-5.2.0-windows-x64.zip` и запустите `bin/ODFR.exe`. Если архива ещё нет, [соберите программу](docs/BUILD_RU.md). При первом запуске включены английский язык и светлая тема. Для смены языка выберите **⚙ → Русский → Save settings**. На вкладке **Рабочая папка** нажмите **Выбрать папку** и укажите каталог с правом записи.
+**[Скачать ODFR 5.2.0 для Windows x64 (ZIP)](https://github.com/Glebbster/ODFR/releases/download/v5.2.0/ODFR-5.2.0-windows-x64.zip)** · [Страница релиза](https://github.com/Glebbster/ODFR/releases/tag/v5.2.0)
+
+Распакуйте архив и запустите `bin/ODFR.exe`. При первом запуске включены английский язык и светлая тема. Для смены языка выберите **⚙ → Русский → Save settings**. На вкладке **Рабочая папка** нажмите **Выбрать папку** и укажите каталог с правом записи.
 
 ODFR работает с файлами в выбранной папке. **Сохранить** записывает изменения на диск. Для копии параметров и результатов в `runs/<имя>/` выберите **Моделирование → Новое**. Файл задания, спектр и веса останутся общими.
 
