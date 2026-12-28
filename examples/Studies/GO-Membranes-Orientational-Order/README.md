@@ -1,10 +1,10 @@
 # Orientational order in graphene oxide membranes
 
 <p align="center">
-  <img src="figure-8.jpg" width="520" alt="Spin-probe orientation distributions at 120 K and 298 K for LC-FL, LC-PR, ISO-FL and ISO-PR">
+  <img src="figure-5.png" width="820" alt="Experimental EPR spectra and joint fits for LC-FL, LC-PR, ISO-FL and ISO-PR at four orientations">
 </p>
 
-**Figure 8.** Spin-probe orientation distributions at 120 K (blue) and 298 K (red). The four projects below contain the room-temperature spectra.
+**Figure 5.** Experimental EPR spectra (black) and joint fits (red) at 0°, 30°, 60° and 90°. Each fit uses all 14 orientations of one membrane.
 
 **Spin-probe analysis of graphene oxide membranes: determining orientational order from room-temperature EPR spectra with interfering signals**<br>
 G. Slivin, D. Nekrasova, M. Matveev, T. Yankova, N. Chumakova. *Structural Chemistry* (2026). [DOI 10.1007/s11224-026-02962-8](https://doi.org/10.1007/s11224-026-02962-8)
