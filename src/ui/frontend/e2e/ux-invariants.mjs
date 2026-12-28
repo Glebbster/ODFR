@@ -3692,11 +3692,11 @@ test('Invariant 36 (file status): draft paths, ESR picker, missing outputs, undo
 });
 
 // This scenario uses the actual public distribution, never a private workspace.
-test('Invariant 37 (Studies): all 42 shipped results survive two calculations including a parameter change', { timeout: 300_000 }, async (t) => {
+test('Invariant 37 (Studies): all 56 shipped spectra survive two calculations including a parameter change', { timeout: 300_000 }, async (t) => {
   const { page, errors, openFolder, waitFinished, done } = await setupBrowser(t, 1520, 980);
   const examples = process.env.ODFR_UI_EXAMPLES ?? fileURLToPath(new URL('../../../../examples/', import.meta.url));
   let count = 0;
-  for (const sample of ['LC-FL', 'LC-PR', 'ISO-FL']) {
+  for (const sample of ['LC-FL', 'LC-PR', 'ISO-FL', 'ISO-PR']) {
     const dir = await fs.mkdtemp(path.join(artifacts, 'study-' + sample + '-'));
     await fs.cp(path.join(examples, 'Studies', 'GO-Membranes-Orientational-Order', sample), dir, { recursive: true });
     const output = path.join(dir, 'results');
